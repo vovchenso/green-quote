@@ -169,3 +169,17 @@ Requires a **user** session. Returns a `Quote` (the same shape as the `POST` res
 For anyone else, and for ids that don't exist or aren't valid UUIDs, it returns **404**. It never returns 403, so it doesn't reveal that the quote exists.
 
 Other responses: 401.
+
+## `GET /api/quotes/:id/pdf`
+
+Requires a **user** session. Returns the quote as a one-page A4 PDF: system price, risk band and APR, down payment, amount financed, the three offers and the request details.
+
+Access rules are the same as `GET /api/quotes/:id`: the owner or an admin gets the file; anyone else gets **404**.
+
+| Header | Value |
+|---|---|
+| `content-type` | `application/pdf` |
+| `content-disposition` | `attachment; filename="greenquote-quote-2026-12-02-32d8b606.pdf"` (date and the first 8 characters of the id) |
+| `cache-control` | `private, no-store` |
+
+Other responses: 401, 404 (JSON error bodies).

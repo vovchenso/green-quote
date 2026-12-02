@@ -6,9 +6,9 @@ A solar financing pre-qualification app. A signed-in user enters their consumpti
 - a risk band (A/B/C)
 - three loan offers (5, 10 and 15 years) with monthly payments
 
-Users see their own quotes. Admins can see and filter everyone's quotes.
+Users see their own quotes and can download any of them as a PDF. Admins can see and filter everyone's quotes.
 
-Built with Next.js 16 (App Router and route handlers), Auth.js v5, Postgres 17, Drizzle ORM, Zod, pino and Tailwind. Tests use Vitest and Playwright; linting and formatting use oxlint and oxfmt.
+Built with Next.js 16 (App Router and route handlers), Auth.js v5, Postgres 17, Drizzle ORM, Zod, pino, Tailwind and `@react-pdf/renderer`. Tests use Vitest and Playwright; linting and formatting use oxlint and oxfmt.
 
 ## Prerequisites
 
@@ -77,7 +77,8 @@ src/
     quotes/, admin/      "My quotes", quote form/results, admin view
   features/              domain code, grouped by feature
     quotes/              pricing model, schema, service (the only code that touches quotes),
-                         mapper, types, components/ (QuoteResult, QuotesTable)
+                         mapper, types, components/ (QuoteResult, QuotesTable),
+                         pdf/ (PDF layout, renderer, embedded font)
     auth/                Auth.js config, session guards, users service, password hashing,
                          schemas, safe post-login redirects, client sign-in helper
   components/            shared UI (Field, FormAlert, Nav)
@@ -119,6 +120,11 @@ API reference: [docs/api.md](docs/api.md). Design notes: [docs/superpowers/specs
 
 - **Auth.js v5 with JWT sessions.** The email/password provider requires the JWT strategy. The JWT cookie identifies the user, but `getCurrentUser()` re-reads the user row on each request (one primary-key lookup, cached per request). A deleted account is therefore signed out and role changes apply immediately, instead of trusting a role baked into a long-lived token. Auth.js v5 is still published as a beta, but it is the documented approach for the App Router.
 
+**PDF export**
+
+- **Rendered on the server with `@react-pdf/renderer`.** `GET /api/quotes/:id/pdf` reuses `getQuote`, so the PDF has the same access rules as the JSON endpoint. It's pure JavaScript, with no headless browser, so the Docker image barely grows (Next keeps the package out of its bundle by default). The layout lives in `features/quotes/pdf/quote-document.tsx` and uses the same formatters as the page.
+- **Embedded font.** The built-in PDF fonts have no width for "€", which made it overlap the next digit. The PDF embeds Inter (SIL Open Font License, included next to the font files), and `next.config.ts` lists those files in `outputFileTracingIncludes` so the standalone build ships them.
+
 **Operations**
 
 - **Observability.** Route handlers are wrapped in `withLogging`, which logs each request with a request id, status and duration as pino JSON, and logs unhandled errors with their stack. Domain events such as `quote.created` and `user.registered` are logged too. Passwords and cookies are redacted.
@@ -129,7 +135,7 @@ API reference: [docs/api.md](docs/api.md). Design notes: [docs/superpowers/specs
 
 - **OIDC / Keycloak** as a second Auth.js provider (the session wrapper keeps that change local).
 - **Rate limiting** on sign-in and registration, and an account lockout policy.
-- **Amortization schedule and PDF export** for a quote.
+- **An amortization schedule** for a quote, on the results page and in the PDF.
 - **An OpenAPI spec** generated from the Zod schemas, with a rendered docs page.
 - **Pagination and sorting** for the quote lists.
 - **A CI pipeline** running `pnpm check`, the integration tests (with a Postgres service) and the E2E test.
