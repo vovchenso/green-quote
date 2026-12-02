@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { QuotesTable } from "@/components/quotes-table";
-import { requirePageAdmin } from "@/lib/auth/session";
-import { listQuotes } from "@/lib/quotes/service";
+import { QuotesTable } from "@/features/quotes/components/quotes-table";
+import { requirePageAdmin } from "@/features/auth/session";
+import { listQuotes } from "@/features/quotes/service";
 
 export const metadata: Metadata = { title: "All quotes" };
 

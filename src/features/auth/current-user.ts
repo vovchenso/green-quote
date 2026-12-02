@@ -1,5 +1,5 @@
 import "server-only";
-import { auth } from "@/lib/auth/config";
+import { auth } from "@/features/auth/config";
 
 export interface SessionUser {
   id: string;

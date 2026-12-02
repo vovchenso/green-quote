@@ -2,8 +2,8 @@ import "server-only";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { logger } from "@/lib/logger";
-import { verifyCredentials } from "@/lib/users/service";
-import { loginSchema } from "@/lib/validation";
+import { verifyCredentials } from "@/features/auth/users";
+import { loginSchema } from "@/features/auth/schema";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },

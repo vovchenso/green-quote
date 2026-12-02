@@ -4,7 +4,7 @@ import {
   calculateSystemPrice,
   determineRiskBand,
   priceQuote,
-} from "@/lib/pricing";
+} from "@/features/quotes/pricing";
 
 describe("calculateSystemPrice", () => {
   it("multiplies kW by 1200", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeCallbackUrl } from "@/lib/redirects";
+import { safeCallbackUrl } from "@/features/auth/redirects";
 
 describe("safeCallbackUrl", () => {
   it("keeps a same-origin path", () => {

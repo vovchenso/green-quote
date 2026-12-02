@@ -1,4 +1,4 @@
-import type { Offer, RiskBand } from "@/lib/pricing";
+import type { Offer, RiskBand } from "@/features/quotes/pricing";
 
 /** Normalized API representation of a stored quote. Money is EUR. */
 export interface Quote {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fieldErrors, quoteInputSchema, registerSchema } from "@/lib/validation";
+import { fieldErrors } from "@/lib/validation";
+import { quoteInputSchema } from "@/features/quotes/schema";
 
 const valid = {
   fullName: "Ann Lee",
@@ -57,31 +58,5 @@ describe("quoteInputSchema", () => {
 
   it("accepts downPayment just below system price", () => {
     expect(quoteInputSchema.safeParse({ ...valid, downPayment: 7199.99 }).success).toBe(true);
-  });
-});
-
-describe("registerSchema", () => {
-  const user = { fullName: "Ann Lee", email: "ann@example.com" };
-
-  it("rejects a password shorter than 8 characters", () => {
-    const result = registerSchema.safeParse({ ...user, password: "1234567" });
-
-    expect(result.success).toBe(false);
-    expect(fieldErrors(result.error!)).toHaveProperty("password");
-  });
-
-  it("rejects a password longer than 72 bytes even when it is under 72 characters", () => {
-    const result = registerSchema.safeParse({ ...user, password: "é".repeat(37) }); // 74 bytes
-
-    expect(result.success).toBe(false);
-    expect(fieldErrors(result.error!)).toHaveProperty("password");
-  });
-
-  it("accepts a 72 byte password", () => {
-    expect(registerSchema.safeParse({ ...user, password: "a".repeat(72) }).success).toBe(true);
-  });
-
-  it("accepts an 8 character password", () => {
-    expect(registerSchema.safeParse({ ...user, password: "12345678" }).success).toBe(true);
   });
 });

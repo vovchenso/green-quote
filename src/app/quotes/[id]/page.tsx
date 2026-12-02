@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { QuoteResult } from "@/components/quote-result";
-import { requirePageUser } from "@/lib/auth/session";
+import { QuoteResult } from "@/features/quotes/components/quote-result";
+import { requirePageUser } from "@/features/auth/session";
 import { NotFoundError } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
-import { getQuote } from "@/lib/quotes/service";
-import type { Quote } from "@/lib/quotes/types";
+import { getQuote } from "@/features/quotes/service";
+import type { Quote } from "@/features/quotes/types";
 
 export const metadata: Metadata = { title: "Quote" };
 

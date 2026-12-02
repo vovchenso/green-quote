@@ -1,7 +1,7 @@
-import { requireUser } from "@/lib/auth/session";
+import { requireUser } from "@/features/auth/session";
 import { json, parseJson, withLogging } from "@/lib/http";
-import { createQuote, listQuotes } from "@/lib/quotes/service";
-import { quoteInputSchema } from "@/lib/validation";
+import { createQuote, listQuotes } from "@/features/quotes/service";
+import { quoteInputSchema } from "@/features/quotes/schema";
 
 export const POST = withLogging(async (req) => {
   const user = await requireUser();

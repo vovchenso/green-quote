@@ -1,7 +1,7 @@
 import { json, parseJson, withLogging } from "@/lib/http";
 import { logger } from "@/lib/logger";
-import { createUser } from "@/lib/users/service";
-import { registerSchema } from "@/lib/validation";
+import { createUser } from "@/features/auth/users";
+import { registerSchema } from "@/features/auth/schema";
 
 export const POST = withLogging(async (req) => {
   const input = await parseJson(req, registerSchema);

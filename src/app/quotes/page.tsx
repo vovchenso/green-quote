@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { QuotesTable } from "@/components/quotes-table";
-import { requirePageUser } from "@/lib/auth/session";
-import { listQuotes } from "@/lib/quotes/service";
+import { QuotesTable } from "@/features/quotes/components/quotes-table";
+import { requirePageUser } from "@/features/auth/session";
+import { listQuotes } from "@/features/quotes/service";
 
 export const metadata: Metadata = { title: "My quotes" };
 

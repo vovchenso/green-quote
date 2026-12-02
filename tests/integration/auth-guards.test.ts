@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { requirePageAdmin, requirePageUser } from "@/lib/auth/session";
+import { requirePageAdmin, requirePageUser } from "@/features/auth/session";
 import { createTestUser, resetDb } from "./setup/db";
 import { signInAs } from "./setup/session-mock";
 

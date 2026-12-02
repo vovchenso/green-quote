@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { ConflictError } from "@/lib/errors";
-import { createUser, verifyCredentials } from "@/lib/users/service";
+import { createUser, verifyCredentials } from "@/features/auth/users";
 import { resetDb } from "./setup/db";
 
 const ann = { fullName: "Ann Lee", email: "Ann@Example.com", password: "correct-horse" };

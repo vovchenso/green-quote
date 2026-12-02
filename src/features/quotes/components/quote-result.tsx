@@ -1,5 +1,5 @@
 import { formatApr, formatEur } from "@/lib/format";
-import type { Quote } from "@/lib/quotes/types";
+import type { Quote } from "@/features/quotes/types";
 
 export function QuoteResult({ quote }: { quote: Quote }) {
   const { input, result } = quote;

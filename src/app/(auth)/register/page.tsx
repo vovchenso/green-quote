@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUser } from "@/features/auth/session";
 import { RegisterForm } from "./register-form";
 
 export const metadata: Metadata = { title: "Register" };

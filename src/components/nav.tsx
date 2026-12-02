@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { signOut } from "@/lib/auth/config";
-import { getCurrentUser } from "@/lib/auth/session";
+import { signOut } from "@/features/auth/config";
+import { getCurrentUser } from "@/features/auth/session";
 import { NavLinks } from "./nav-links";
 
 async function signOutAction() {

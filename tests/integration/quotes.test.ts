@@ -2,10 +2,10 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { GET as getQuoteRoute } from "@/app/api/quotes/[id]/route";
 import { GET as listQuotesRoute, POST as createQuoteRoute } from "@/app/api/quotes/route";
-import type { SessionUser } from "@/lib/auth/current-user";
+import type { SessionUser } from "@/features/auth/current-user";
 import { db } from "@/lib/db/client";
 import { quotes } from "@/lib/db/schema";
-import type { Quote, QuoteSummary } from "@/lib/quotes/types";
+import type { Quote, QuoteSummary } from "@/features/quotes/types";
 import { createTestUser, resetDb } from "./setup/db";
 import { signInAs } from "./setup/session-mock";
 

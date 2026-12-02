@@ -1,5 +1,5 @@
 import { index, jsonb, numeric, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import type { Offer, RiskBand } from "@/lib/pricing";
+import type { Offer, RiskBand } from "@/features/quotes/pricing";
 
 export const roleEnum = pgEnum("role", ["user", "admin"]);
 

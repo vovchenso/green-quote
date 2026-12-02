@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import { verifyPassword } from "@/lib/auth/password";
+import { verifyPassword } from "@/features/auth/password";
 import { db } from "@/lib/db/client";
 import { quotes, users } from "@/lib/db/schema";
 import { seed } from "@/lib/db/seed";

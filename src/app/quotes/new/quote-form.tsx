@@ -6,8 +6,9 @@ import { Field } from "@/components/field";
 import { FormAlert } from "@/components/form-alert";
 import { useSubmitState } from "@/hooks/use-submit-state";
 import { postJson } from "@/lib/api-client";
-import type { Quote } from "@/lib/quotes/types";
-import { fieldErrors, quoteInputSchema } from "@/lib/validation";
+import type { Quote } from "@/features/quotes/types";
+import { fieldErrors } from "@/lib/validation";
+import { quoteInputSchema } from "@/features/quotes/schema";
 
 interface QuoteFormProps {
   defaultFullName: string;

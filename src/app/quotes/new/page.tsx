@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requirePageUser } from "@/lib/auth/session";
+import { requirePageUser } from "@/features/auth/session";
 import { QuoteForm } from "./quote-form";
 
 export const metadata: Metadata = { title: "New quote" };

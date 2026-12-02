@@ -63,33 +63,40 @@ pnpm test:int    # integration: API route handlers against a real Postgres
 pnpm test:e2e    # Playwright: sign in → request quote → see offers
 ```
 
-- **Integration tests** need the `db` container running. They create and migrate a separate `greenquote_test` database (`TEST_DATABASE_URL`) and truncate it between tests. Route handlers are called directly. Only `src/lib/auth/current-user.ts`, the single wrapper around Auth.js, is mocked, so the real authorization guards still run.
+- **Integration tests** need the `db` container running. They create and migrate a separate `greenquote_test` database (`TEST_DATABASE_URL`) and truncate it between tests. Route handlers are called directly. Only `src/features/auth/current-user.ts`, the single wrapper around Auth.js, is mocked, so the real authorization guards still run.
 - **E2E tests** build and start the app, and use the seeded demo user. Run `pnpm db:migrate && pnpm db:seed` first, and `pnpm exec playwright install chromium` once.
 
 ## Project structure
 
 ```
 src/
-  app/                 pages and API route handlers (thin: parse → call service → respond)
-    api/quotes/        POST/GET /api/quotes, GET /api/quotes/:id
-    api/auth/          Auth.js handlers + POST /api/auth/register
-    api/health/        liveness + DB check
-    quotes/, admin/    "My quotes", quote form/results, admin view
-  components/          presentational components (Field, QuoteResult, QuotesTable, Nav)
-  lib/
-    pricing.ts         pure pricing model (price, band, APR, amortization)
-    validation.ts      zod schemas shared by browser and API
-    quotes/            quote service (the only code that touches quotes), mapper, types
-    users/             registration and credential checks
-    auth/              Auth.js config, current-user wrapper, guards, password hashing
-    db/                Drizzle client, schema, migrator, seed
-    http.ts, errors.ts withLogging wrapper, error → JSON mapping
-    logger.ts          pino (JSON to stdout, secrets redacted)
-  proxy.ts             redirects signed-out visitors (UX only)
-drizzle/               generated SQL migrations
-scripts/               migrate/seed entrypoints
+  app/                   routes only: pages and API handlers (thin: parse → call feature → respond)
+    api/quotes/          POST/GET /api/quotes, GET /api/quotes/:id
+    api/auth/            Auth.js handlers + POST /api/auth/register
+    api/health/          liveness + DB check
+    quotes/, admin/      "My quotes", quote form/results, admin view
+  features/              domain code, grouped by feature
+    quotes/              pricing model, schema, service (the only code that touches quotes),
+                         mapper, types, components/ (QuoteResult, QuotesTable)
+    auth/                Auth.js config, session guards, users service, password hashing,
+                         schemas, safe post-login redirects, client sign-in helper
+  components/            shared UI (Field, FormAlert, Nav)
+  hooks/                 shared client hooks (useSubmitState)
+  lib/                   shared infrastructure, no domain rules
+    db/                  Drizzle client, schema, migrator, seed
+    env.ts               validated server configuration
+    http.ts, errors.ts   withLogging wrapper, error → JSON mapping
+    logger.ts            pino (JSON to stdout, secrets and SQL params never logged)
+    api-client.ts        browser helper for calling the JSON API
+    validation.ts        shared zod building blocks (email, name, field errors)
+  instrumentation.ts     validates env when the server starts
+  proxy.ts               redirects signed-out visitors (UX only)
+drizzle/                 generated SQL migrations
+scripts/                 migrate/seed entrypoints
 tests/unit, tests/integration, tests/e2e
 ```
+
+Server-side modules (database, auth, services, logging) start with `import "server-only"`, so importing one from a client component fails the build.
 
 API reference: [docs/api.md](docs/api.md). Design notes: [docs/superpowers/specs](docs/superpowers/specs).
 
@@ -97,14 +104,14 @@ API reference: [docs/api.md](docs/api.md). Design notes: [docs/superpowers/specs
 
 **Domain**
 
-- **Pricing is pure and separate.** `lib/pricing.ts` has no I/O. It is unit-tested at the band boundaries and against known amortization values. Money is computed in floating point and rounded to cents once per value. That is accurate enough at these magnitudes, and simpler than a decimal library.
+- **Pricing is pure and separate.** `features/quotes/pricing.ts` has no I/O. It is unit-tested at the band boundaries and against known amortization values. Money is computed in floating point and rounded to cents once per value. That is accurate enough at these magnitudes, and simpler than a decimal library.
 - **Currency is EUR.** The API returns numbers in euros with `currency: "EUR"`; the UI formats them with the `en-IE` locale.
 - **Down payment must be less than the system price.** A quote with nothing to finance has no meaningful offers, so the API rejects it with a field error.
 - **The result is stored as a snapshot.** Offers are stored as `jsonb` on the quote, alongside the price, principal and band. Old quotes stay exactly as quoted even if the pricing rules change. This keeps the schema to the two tables the brief asked for.
 
 **Authorization**
 
-- **One place decides access.** API routes and server-component pages both go through `lib/quotes/service.ts`, which takes the signed-in `viewer` and scopes every query by it. Pages call the service directly (the usual App Router pattern) instead of calling the HTTP API.
+- **One place decides access.** API routes and server-component pages both go through `features/quotes/service.ts`, which takes the signed-in `viewer` and scopes every query by it. Pages call the service directly (the usual App Router pattern) instead of calling the HTTP API.
 - **Someone else's quote returns 404,** not 403, so the API doesn't reveal which ids exist. Ids are UUIDs.
 - **`proxy.ts` is a convenience, not security.** It only checks that a session cookie is present and redirects to sign-in. The real checks run in every handler and page (`requireUser`, `requirePageAdmin`, …).
 
@@ -115,6 +122,7 @@ API reference: [docs/api.md](docs/api.md). Design notes: [docs/superpowers/specs
 **Operations**
 
 - **Observability.** Route handlers are wrapped in `withLogging`, which logs each request with a request id, status and duration as pino JSON, and logs unhandled errors with their stack. Domain events such as `quote.created` and `user.registered` are logged too. Passwords and cookies are redacted.
+- **Configuration is validated at startup.** `lib/env.ts` checks `DATABASE_URL`, `AUTH_SECRET` and `LOG_LEVEL` with Zod when the server starts and lists every invalid variable. Only the Docker build step sets `SKIP_ENV_VALIDATION`, because secrets exist only at runtime.
 - **The health check touches the database.** That's slightly more than a pure liveness probe, but it's what you want for `docker compose` and simple uptime checks. It returns 503 when Postgres is down.
 
 ## What I'd do next

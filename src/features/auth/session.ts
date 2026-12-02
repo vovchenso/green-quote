@@ -1,9 +1,9 @@
 import "server-only";
 import { forbidden, redirect } from "next/navigation";
 import { cache } from "react";
-import { getSessionUser, type SessionUser } from "@/lib/auth/current-user";
+import { getSessionUser, type SessionUser } from "@/features/auth/current-user";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
-import { findUserById } from "@/lib/users/service";
+import { findUserById } from "@/features/auth/users";
 
 /**
  * Authorization guards. Every protected route handler and page calls one of these;

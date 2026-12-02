@@ -1,10 +1,10 @@
 import "server-only";
 import { eq } from "drizzle-orm";
-import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { hashPassword, verifyPassword } from "@/features/auth/password";
 import { db } from "@/lib/db/client";
 import { users, type UserRow } from "@/lib/db/schema";
 import { ConflictError } from "@/lib/errors";
-import type { RegisterInput } from "@/lib/validation";
+import type { RegisterInput } from "@/features/auth/schema";
 
 export interface PublicUser {
   id: string;

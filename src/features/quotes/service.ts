@@ -1,13 +1,13 @@
 import "server-only";
 import { and, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import { z } from "zod";
-import type { SessionUser } from "@/lib/auth/current-user";
+import type { SessionUser } from "@/features/auth/current-user";
 import { db } from "@/lib/db/client";
 import { quotes, users } from "@/lib/db/schema";
 import { ForbiddenError, NotFoundError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
-import { priceQuote } from "@/lib/pricing";
-import type { QuoteInput } from "@/lib/validation";
+import { priceQuote } from "@/features/quotes/pricing";
+import type { QuoteInput } from "@/features/quotes/schema";
 import { toQuote } from "./mapper";
 import type { ListQuotesOptions, Quote, QuoteSummary } from "./types";
 

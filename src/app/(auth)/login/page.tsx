@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth/session";
-import { safeCallbackUrl } from "@/lib/redirects";
+import { getCurrentUser } from "@/features/auth/session";
+import { safeCallbackUrl } from "@/features/auth/redirects";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };

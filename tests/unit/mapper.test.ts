@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { QuoteRow } from "@/lib/db/schema";
-import { toQuote } from "@/lib/quotes/mapper";
+import { toQuote } from "@/features/quotes/mapper";
 
 const offers = [
   { termYears: 5, apr: 0.069, principalUsed: 7200, monthlyPayment: 142.23 },

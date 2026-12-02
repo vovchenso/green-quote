@@ -6,8 +6,9 @@ import { Field } from "@/components/field";
 import { FormAlert } from "@/components/form-alert";
 import { useSubmitState } from "@/hooks/use-submit-state";
 import { postJson } from "@/lib/api-client";
-import { fieldErrors, registerSchema } from "@/lib/validation";
-import { signInWithPassword } from "../sign-in";
+import { fieldErrors } from "@/lib/validation";
+import { registerSchema } from "@/features/auth/schema";
+import { signInWithPassword } from "@/features/auth/sign-in";
 
 export function RegisterForm() {
   const router = useRouter();

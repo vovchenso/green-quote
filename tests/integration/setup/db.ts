@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import type { SessionUser } from "@/lib/auth/current-user";
-import { hashPassword } from "@/lib/auth/password";
+import type { SessionUser } from "@/features/auth/current-user";
+import { hashPassword } from "@/features/auth/password";
 import { db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 

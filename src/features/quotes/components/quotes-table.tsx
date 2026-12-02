@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatDate, formatEur } from "@/lib/format";
-import type { QuoteSummary } from "@/lib/quotes/types";
+import type { QuoteSummary } from "@/features/quotes/types";
 
 interface QuotesTableProps {
   quotes: QuoteSummary[];

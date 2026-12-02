@@ -1,5 +1,5 @@
 import { beforeEach, vi } from "vitest";
-import type { SessionUser } from "@/lib/auth/current-user";
+import type { SessionUser } from "@/features/auth/current-user";
 
 /**
  * Replaces the single module that talks to Auth.js, so route handlers and
@@ -7,7 +7,7 @@ import type { SessionUser } from "@/lib/auth/current-user";
  */
 const session = vi.hoisted(() => ({ user: null as SessionUser | null }));
 
-vi.mock("@/lib/auth/current-user", () => ({
+vi.mock("@/features/auth/current-user", () => ({
   getSessionUser: async () => session.user,
 }));
 

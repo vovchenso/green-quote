@@ -5,7 +5,7 @@ import type { SubmitEvent } from "react";
 import { Field } from "@/components/field";
 import { FormAlert } from "@/components/form-alert";
 import { useSubmitState } from "@/hooks/use-submit-state";
-import { signInWithPassword } from "../sign-in";
+import { signInWithPassword } from "@/features/auth/sign-in";
 
 export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
   const router = useRouter();
