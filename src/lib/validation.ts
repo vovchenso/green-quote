@@ -6,7 +6,12 @@ import { calculateSystemPrice } from "@/lib/pricing";
 const hasAtMostTwoDecimals = (value: number) =>
   Math.abs(value * 100 - Math.round(value * 100)) < 1e-9;
 
-const number = () => z.number({ error: "Enter a number" });
+const number = () =>
+  z.number({
+    // JSON numbers like 1e400 parse to ±Infinity, which zod rejects as "not a number".
+    error: ({ input }) =>
+      input === Infinity || input === -Infinity ? "Number is out of range" : "Enter a number",
+  });
 
 const fullName = z
   .string()
@@ -54,7 +59,11 @@ export type QuoteInput = z.output<typeof quoteInputSchema>;
 export const registerSchema = z.object({
   fullName,
   email,
-  password: z.string().min(8, "Use at least 8 characters").max(72, "Use at most 72 characters"),
+  password: z
+    .string()
+    .min(8, "Use at least 8 characters")
+    // bcrypt only uses the first 72 bytes; accented or non-Latin characters take 2–4 bytes each.
+    .refine((value) => new TextEncoder().encode(value).length <= 72, "Password is too long"),
 });
 
 export type RegisterInput = z.output<typeof registerSchema>;

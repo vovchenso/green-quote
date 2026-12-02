@@ -46,6 +46,15 @@ describe("POST /api/auth/register", () => {
     expect((await response.json()).error.code).toBe("conflict");
   });
 
+  it("stores the email lowercased and rejects the same email in another case", async () => {
+    const first = await register({ ...valid, email: "Ann@Example.com" });
+    expect((await first.json()).user.email).toBe("ann@example.com");
+
+    const second = await register({ ...valid, email: "ANN@example.COM" });
+
+    expect(second.status).toBe(409);
+  });
+
   it("returns 400 with field errors for a short password", async () => {
     const response = await register({ ...valid, password: "short" });
     const body = await response.json();

@@ -49,6 +49,12 @@ describe("quoteInputSchema", () => {
     ]);
   });
 
+  it.each([Infinity, -Infinity])("explains that %d is out of range", (value) => {
+    const result = quoteInputSchema.safeParse({ ...valid, monthlyConsumptionKwh: value });
+
+    expect(fieldErrors(result.error!).monthlyConsumptionKwh).toEqual(["Number is out of range"]);
+  });
+
   it("accepts downPayment just below system price", () => {
     expect(quoteInputSchema.safeParse({ ...valid, downPayment: 7199.99 }).success).toBe(true);
   });
@@ -62,6 +68,17 @@ describe("registerSchema", () => {
 
     expect(result.success).toBe(false);
     expect(fieldErrors(result.error!)).toHaveProperty("password");
+  });
+
+  it("rejects a password longer than 72 bytes even when it is under 72 characters", () => {
+    const result = registerSchema.safeParse({ ...user, password: "é".repeat(37) }); // 74 bytes
+
+    expect(result.success).toBe(false);
+    expect(fieldErrors(result.error!)).toHaveProperty("password");
+  });
+
+  it("accepts a 72 byte password", () => {
+    expect(registerSchema.safeParse({ ...user, password: "a".repeat(72) }).success).toBe(true);
   });
 
   it("accepts an 8 character password", () => {

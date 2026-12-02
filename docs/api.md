@@ -51,7 +51,7 @@ Public. Creates a regular user; the role is always `user`. Emails are stored low
 Rules:
 - `fullName`: 1–120 characters.
 - `email`: a valid email address.
-- `password`: 8–72 characters.
+- `password`: at least 8 characters and at most 72 bytes (bcrypt's limit; accented or non-Latin characters take 2–4 bytes each).
 
 | Status | Body |
 |---|---|
@@ -113,9 +113,14 @@ Numbers must be JSON numbers; strings such as `"6"` are rejected.
       { "termYears": 10, "apr": 0.069, "principalUsed": 7200, "monthlyPayment": 83.23 },
       { "termYears": 15, "apr": 0.069, "principalUsed": 7200, "monthlyPayment": 64.31 }
     ]
-  }
+  },
+  "owner": { "name": "Ann Lee", "email": "ann@example.com" }
 }
 ```
+
+`owner` is the account that created the quote. `input.fullName` and `input.email` are what was typed on the form, and may differ.
+
+Numbers outside JSON's finite range (e.g. `1e400`) are rejected with "Number is out of range".
 
 Other responses: 400, 401.
 
