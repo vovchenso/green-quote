@@ -19,6 +19,13 @@ export interface Quote {
     riskBand: RiskBand;
     offers: Offer[];
   };
+  /** The account that created the quote (input.fullName/email are what was typed on the form). */
+  owner: QuoteOwner;
+}
+
+export interface QuoteOwner {
+  name: string;
+  email: string;
 }
 
 /** Row in the "My quotes" and admin tables. Owner is the account that created the quote. */
@@ -28,7 +35,7 @@ export interface QuoteSummary {
   systemSizeKw: number;
   systemPrice: number;
   riskBand: RiskBand;
-  owner: { name: string; email: string };
+  owner: QuoteOwner;
 }
 
 export interface ListQuotesOptions {

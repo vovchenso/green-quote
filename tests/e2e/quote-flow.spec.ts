@@ -64,3 +64,27 @@ test("rejects a wrong password", async ({ page }) => {
   ).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("admin returns to the filtered list after sign-in and sees who a quote belongs to", async ({
+  page,
+}) => {
+  await page.goto("/admin/quotes?q=demo");
+  await expect(page).toHaveURL(/\/login\?callbackUrl=/);
+
+  await page.getByLabel("Email").fill("admin@test.com");
+  await page.getByLabel("Password").fill("admin12345");
+  await page.getByRole("button", { name: "Sign in" }).click();
+
+  await expect(page).toHaveURL(/\/admin\/quotes\?q=demo$/);
+  await expect(page.getByLabel("Filter by user name or email")).toHaveValue("demo");
+
+  await page
+    .getByRole("link", { name: /^View quote from/ })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Pre-qualification for Demo User" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Back to all quotes" }).click();
+  await expect(page).toHaveURL(/\/admin\/quotes$/);
+});

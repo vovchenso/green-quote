@@ -6,9 +6,11 @@ import { listQuotes } from "@/lib/quotes/service";
 export const metadata: Metadata = { title: "All quotes" };
 
 export default async function AdminQuotesPage({ searchParams }: PageProps<"/admin/quotes">) {
-  const user = await requirePageAdmin();
   const { q } = await searchParams;
   const query = typeof q === "string" ? q : "";
+  const user = await requirePageAdmin(
+    query ? `/admin/quotes?${new URLSearchParams({ q: query })}` : "/admin/quotes",
+  );
   const quotes = await listQuotes(user, { scope: "all", q: query });
 
   return (

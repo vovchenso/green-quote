@@ -11,20 +11,30 @@ import type { Quote } from "@/lib/quotes/types";
 export const metadata: Metadata = { title: "Quote" };
 
 export default async function QuotePage({ params }: PageProps<"/quotes/[id]">) {
-  const user = await requirePageUser();
   const { id } = await params;
+  const user = await requirePageUser(`/quotes/${encodeURIComponent(id)}`);
   const quote = await findQuote(user, id);
+  // Admins can open anyone's quote from the admin list; word the page for whoever is viewing.
+  const isOwnQuote = quote.owner.email === user.email;
 
   return (
     <div className="card space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Your pre-qualification</h1>
+        <h1 className="text-2xl font-semibold">
+          {isOwnQuote ? "Your pre-qualification" : `Pre-qualification for ${quote.owner.name}`}
+        </h1>
         <p className="text-slate-600">Requested on {formatDate(quote.createdAt)}</p>
       </div>
       <QuoteResult quote={quote} />
-      <Link href="/quotes" className="link">
-        Back to my quotes
-      </Link>
+      {isOwnQuote ? (
+        <Link href="/quotes" className="link">
+          Back to my quotes
+        </Link>
+      ) : (
+        <Link href="/admin/quotes" className="link">
+          Back to all quotes
+        </Link>
+      )}
     </div>
   );
 }

@@ -24,9 +24,11 @@ const row: QuoteRow = {
   createdAt: new Date("2026-12-02T10:00:00Z"),
 };
 
+const owner = { name: "Ann Lee", email: "ann@example.com" };
+
 describe("toQuote", () => {
   it("maps a row to the normalized Quote shape", () => {
-    expect(toQuote(row)).toEqual({
+    expect(toQuote(row, owner)).toEqual({
       id: row.id,
       createdAt: "2026-12-02T10:00:00.000Z",
       currency: "EUR",
@@ -39,10 +41,11 @@ describe("toQuote", () => {
         downPayment: 0,
       },
       result: { systemPrice: 7200, principal: 7200, riskBand: "A", offers },
+      owner,
     });
   });
 
   it("does not expose the owner id", () => {
-    expect(JSON.stringify(toQuote(row))).not.toContain(row.userId);
+    expect(JSON.stringify(toQuote(row, owner))).not.toContain(row.userId);
   });
 });

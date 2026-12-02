@@ -1,7 +1,7 @@
 import type { QuoteRow } from "@/lib/db/schema";
-import type { Quote } from "./types";
+import type { Quote, QuoteOwner } from "./types";
 
-export function toQuote(row: QuoteRow): Quote {
+export function toQuote(row: QuoteRow, owner: QuoteOwner): Quote {
   return {
     id: row.id,
     createdAt: row.createdAt.toISOString(),
@@ -20,5 +20,6 @@ export function toQuote(row: QuoteRow): Quote {
       riskBand: row.riskBand,
       offers: row.offers,
     },
+    owner,
   };
 }

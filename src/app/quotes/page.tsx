@@ -7,7 +7,7 @@ import { listQuotes } from "@/lib/quotes/service";
 export const metadata: Metadata = { title: "My quotes" };
 
 export default async function MyQuotesPage() {
-  const user = await requirePageUser();
+  const user = await requirePageUser("/quotes");
   const quotes = await listQuotes(user);
 
   return (

@@ -5,7 +5,7 @@ import { QuoteForm } from "./quote-form";
 export const metadata: Metadata = { title: "New quote" };
 
 export default async function NewQuotePage() {
-  const user = await requirePageUser();
+  const user = await requirePageUser("/quotes/new");
 
   return (
     <div className="card space-y-6">

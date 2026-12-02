@@ -109,6 +109,20 @@ describe("POST /api/quotes", () => {
     expect(body.error.fields.systemSizeKw).toBeDefined();
   });
 
+  it.each([
+    ["null system size", { systemSizeKw: null }, "systemSizeKw"],
+    ["negative consumption", { monthlyConsumptionKwh: -1 }, "monthlyConsumptionKwh"],
+    ["negative down payment", { downPayment: -100 }, "downPayment"],
+  ])("returns 400 for %s", async (_case, override, field) => {
+    signInAs(alice);
+
+    const response = await post({ ...valid, ...override });
+
+    expect(response.status).toBe(400);
+    expect((await response.json()).error.fields[field]).toBeDefined();
+    expect(await db.$count(quotes)).toBe(0);
+  });
+
   it("returns 400 for a body that is not JSON", async () => {
     signInAs(alice);
 
@@ -140,6 +154,16 @@ describe("GET /api/quotes/:id", () => {
     const response = await getById(quote.id);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(quote);
+  });
+
+  it("includes the account owner, even when an admin reads it", async () => {
+    const quote = await createQuoteAs(alice, { fullName: "Someone Else" });
+
+    signInAs(admin);
+    const body: Quote = await (await getById(quote.id)).json();
+
+    expect(body.owner).toEqual({ name: "Alice Smith", email: "alice@test.com" });
+    expect(quote.owner).toEqual(body.owner);
   });
 
   it("returns 404 for a malformed id", async () => {

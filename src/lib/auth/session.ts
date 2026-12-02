@@ -36,15 +36,18 @@ export async function requireAdmin(): Promise<SessionUser> {
   return user;
 }
 
-/** For pages: redirects to sign-in, or renders the 403 page. */
-export async function requirePageUser(): Promise<SessionUser> {
+/**
+ * For pages: redirects to sign-in (coming back to `returnTo` afterwards), or renders the 403 page.
+ * Pages pass their own path because server components cannot read the request URL.
+ */
+export async function requirePageUser(returnTo: string): Promise<SessionUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(`/login?callbackUrl=${encodeURIComponent(returnTo)}`);
   return user;
 }
 
-export async function requirePageAdmin(): Promise<SessionUser> {
-  const user = await requirePageUser();
+export async function requirePageAdmin(returnTo: string): Promise<SessionUser> {
+  const user = await requirePageUser(returnTo);
   if (user.role !== "admin") forbidden();
   return user;
 }

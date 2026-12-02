@@ -23,7 +23,7 @@ export async function createQuote(viewer: SessionUser, input: QuoteInput): Promi
     .returning();
 
   logger.info({ quoteId: row.id, userId: viewer.id, riskBand: row.riskBand }, "quote.created");
-  return toQuote(row);
+  return toQuote(row, { name: viewer.name, email: viewer.email });
 }
 
 /** Owners and admins can read a quote; for anyone else it does not exist. */
@@ -31,12 +31,13 @@ export async function getQuote(viewer: SessionUser, id: string): Promise<Quote> 
   if (!z.uuid().safeParse(id).success) throw new NotFoundError();
 
   const ownership = viewer.role === "admin" ? undefined : eq(quotes.userId, viewer.id);
-  const [row] = await db
-    .select()
+  const [found] = await db
+    .select({ quote: quotes, ownerName: users.fullName, ownerEmail: users.email })
     .from(quotes)
+    .innerJoin(users, eq(quotes.userId, users.id))
     .where(and(eq(quotes.id, id), ownership));
-  if (!row) throw new NotFoundError();
-  return toQuote(row);
+  if (!found) throw new NotFoundError();
+  return toQuote(found.quote, { name: found.ownerName, email: found.ownerEmail });
 }
 
 export async function listQuotes(
