@@ -42,6 +42,11 @@ async function createQuoteAs(user: SessionUser, overrides: object = {}): Promise
   return response.json();
 }
 
+async function ownerEmails(query: string): Promise<string[]> {
+  const body: { quotes: QuoteSummary[] } = await (await list(query)).json();
+  return body.quotes.map((quote) => quote.owner.email).toSorted();
+}
+
 let alice: SessionUser;
 let bob: SessionUser;
 let admin: SessionUser;
@@ -178,17 +183,12 @@ describe("GET /api/quotes", () => {
     await createQuoteAs(bob);
     signInAs(admin);
 
-    const owners = async (query: string) => {
-      const body: { quotes: QuoteSummary[] } = await (await list(query)).json();
-      return body.quotes.map((quote) => quote.owner.email).sort();
-    };
-
-    expect(await owners("?scope=all")).toEqual(["alice@test.com", "bob@test.com"]);
-    expect(await owners("?scope=all&q=ALICE")).toEqual(["alice@test.com"]);
-    expect(await owners("?scope=all&q=jones")).toEqual(["bob@test.com"]);
-    expect(await owners("?scope=all&q=%25")).toEqual([]);
-    expect(await owners("?scope=all&q=_")).toEqual([]);
-    expect(await owners("?scope=all&q=%20")).toEqual(["alice@test.com", "bob@test.com"]);
+    expect(await ownerEmails("?scope=all")).toEqual(["alice@test.com", "bob@test.com"]);
+    expect(await ownerEmails("?scope=all&q=ALICE")).toEqual(["alice@test.com"]);
+    expect(await ownerEmails("?scope=all&q=jones")).toEqual(["bob@test.com"]);
+    expect(await ownerEmails("?scope=all&q=%25")).toEqual([]);
+    expect(await ownerEmails("?scope=all&q=_")).toEqual([]);
+    expect(await ownerEmails("?scope=all&q=%20")).toEqual(["alice@test.com", "bob@test.com"]);
   });
 
   it("ignores q for an admin's own list", async () => {
