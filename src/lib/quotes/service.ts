@@ -1,3 +1,4 @@
+import "server-only";
 import { and, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { SessionUser } from "@/lib/auth/current-user";

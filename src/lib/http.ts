@@ -1,3 +1,4 @@
+import "server-only";
 import type { z } from "zod";
 import { AppError, ValidationError } from "@/lib/errors";
 import { logger } from "@/lib/logger";

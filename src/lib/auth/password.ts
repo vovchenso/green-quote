@@ -1,3 +1,4 @@
+import "server-only";
 import { compare, hash } from "bcryptjs";
 
 const COST = 10;

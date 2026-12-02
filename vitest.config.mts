@@ -2,11 +2,18 @@ import tsconfigPaths from "vite-tsconfig-paths";
 import { defineConfig } from "vitest/config";
 
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
+  resolve: {
+    // "server-only" throws outside React Server environments; tests run server code directly.
+    alias: {
+      "server-only": fileURLToPath(new URL("./node_modules/server-only/empty.js", import.meta.url)),
+    },
+  },
   test: {
     projects: [
       {

@@ -1,3 +1,4 @@
+import "server-only";
 import { eq } from "drizzle-orm";
 import { hashPassword } from "@/lib/auth/password";
 import { priceQuote, type PricingInput } from "@/lib/pricing";
