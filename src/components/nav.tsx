@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/lib/auth/config";
 import { getCurrentUser } from "@/lib/auth/session";
+import { NavLinks } from "./nav-links";
 
 async function signOutAction() {
   "use server";
@@ -27,17 +28,7 @@ export async function Nav() {
         <Link href="/" className="justify-self-start text-lg font-semibold text-emerald-800">
           GreenQuote
         </Link>
-        {items.length > 0 && (
-          <ul className="order-last flex w-full flex-wrap justify-center gap-2 md:order-none md:w-auto">
-            {items.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="btn-outline">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        {items.length > 0 && <NavLinks items={items} />}
         <div className="flex items-center gap-3 justify-self-end">
           {user && (
             <>

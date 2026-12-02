@@ -8,6 +8,11 @@ test("user signs in, requests a quote and sees offers", async ({ page }) => {
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(page).toHaveURL(/\/quotes\/new$/);
+  const menu = page.getByRole("navigation", { name: "Main" });
+  await expect(menu.getByRole("link", { name: "New quote" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await expect(page.getByLabel("Full name")).toHaveValue("Demo User");
   await expect(page.getByLabel("Email")).toHaveValue("demo@test.com");
 
@@ -28,6 +33,11 @@ test("user signs in, requests a quote and sees offers", async ({ page }) => {
 
   await page.getByRole("link", { name: "My quotes", exact: true }).click();
   await expect(page.getByRole("heading", { name: "My quotes" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "My quotes" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(menu.getByRole("link", { name: "New quote" })).not.toHaveAttribute("aria-current");
   await expect(page.getByRole("table")).toContainText("€7,200.00");
 });
 

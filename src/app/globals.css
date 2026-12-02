@@ -19,7 +19,8 @@ body {
   .btn-outline {
     @apply inline-flex items-center rounded-md border border-emerald-700 px-3 py-1.5 text-sm font-medium
       text-emerald-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2
-      focus-visible:outline-emerald-700;
+      focus-visible:outline-emerald-700
+      aria-[current=page]:bg-emerald-700 aria-[current=page]:text-white aria-[current=page]:hover:bg-emerald-800;
   }
 
   .input {
