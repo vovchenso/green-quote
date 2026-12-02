@@ -1,3 +1,7 @@
-export default function Home() {
-  return <h1>GreenQuote</h1>;
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/session";
+
+export default async function Home() {
+  const user = await getCurrentUser();
+  redirect(user ? "/quotes/new" : "/login");
 }
