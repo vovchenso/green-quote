@@ -27,6 +27,7 @@ describe("quoteInputSchema", () => {
     [{ systemSizeKw: Number.NaN }, "systemSizeKw"],
     [{ monthlyConsumptionKwh: -1 }, "monthlyConsumptionKwh"],
     [{ monthlyConsumptionKwh: undefined }, "monthlyConsumptionKwh"],
+    [{ monthlyConsumptionKwh: 399.999 }, "monthlyConsumptionKwh"],
     [{ downPayment: -5 }, "downPayment"],
     [{ downPayment: 10.555 }, "downPayment"],
     [{ email: "nope" }, "email"],

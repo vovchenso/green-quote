@@ -108,7 +108,7 @@ API reference: [docs/api.md](docs/api.md). Design notes: [docs/superpowers/specs
 
 **Auth**
 
-- **Auth.js v5 with JWT sessions.** The email/password provider requires the JWT strategy. The session holds `id`, `name`, `email` and `role`. Trade-off: a role change only takes effect at the next sign-in. Auth.js v5 is still published as a beta, but it is the documented approach for the App Router.
+- **Auth.js v5 with JWT sessions.** The email/password provider requires the JWT strategy. The JWT cookie identifies the user, but `getCurrentUser()` re-reads the user row on each request (one primary-key lookup, cached per request). A deleted account is therefore signed out and role changes apply immediately, instead of trusting a role baked into a long-lived token. Auth.js v5 is still published as a beta, but it is the documented approach for the App Router.
 
 **Operations**
 
@@ -123,5 +123,5 @@ API reference: [docs/api.md](docs/api.md). Design notes: [docs/superpowers/specs
 - **An OpenAPI spec** generated from the Zod schemas, with a rendered docs page.
 - **Pagination and sorting** for the quote lists.
 - **A CI pipeline** running `pnpm check`, the integration tests (with a Postgres service) and the E2E test.
-- **Refreshing the role from the database** periodically, so role changes don't wait for the next sign-in.
 - **Server-side caching of reads** once traffic justifies it.
+- **Session revocation** (e.g. a token version column) so "sign out everywhere" is possible.

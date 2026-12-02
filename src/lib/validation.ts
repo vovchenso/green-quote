@@ -27,7 +27,8 @@ export const quoteInputSchema = z
       .max(300, "Use at most 300 characters"),
     monthlyConsumptionKwh: number()
       .min(0, "Must be 0 or more")
-      .max(100_000, "Must be at most 100,000 kWh"),
+      .max(100_000, "Must be at most 100,000 kWh")
+      .refine(hasAtMostTwoDecimals, "Use at most 2 decimal places"),
     systemSizeKw: number()
       .gt(0, "Must be greater than 0")
       .max(100, "Must be at most 100 kW")

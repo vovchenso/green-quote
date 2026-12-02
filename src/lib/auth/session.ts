@@ -1,12 +1,27 @@
 import { forbidden, redirect } from "next/navigation";
-import { getCurrentUser, type SessionUser } from "@/lib/auth/current-user";
+import { cache } from "react";
+import { getSessionUser, type SessionUser } from "@/lib/auth/current-user";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
+import { findUserById } from "@/lib/users/service";
 
 /**
  * Authorization guards. Every protected route handler and page calls one of these;
  * proxy.ts only improves UX and is not relied on for security.
  */
-export { getCurrentUser, type SessionUser };
+export type { SessionUser };
+
+/**
+ * The signed-in user, re-read from the database so a deleted account is signed out
+ * and role changes apply immediately. Cached per request.
+ */
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
+  const claims = await getSessionUser();
+  if (!claims) return null;
+
+  const user = await findUserById(claims.id);
+  if (!user) return null;
+  return { id: user.id, email: user.email, name: user.fullName, role: user.role };
+});
 
 /** For API route handlers: throws errors that withLogging maps to 401/403. */
 export async function requireUser(): Promise<SessionUser> {

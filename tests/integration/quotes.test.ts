@@ -90,6 +90,14 @@ describe("POST /api/quotes", () => {
     expect((await response.json()).error.code).toBe("unauthorized");
   });
 
+  it("returns 401 when the session's user no longer exists", async () => {
+    signInAs({ ...alice, id: "00000000-0000-4000-8000-000000000000" });
+
+    const response = await post(valid);
+
+    expect(response.status).toBe(401);
+  });
+
   it("returns 400 with field errors", async () => {
     signInAs(alice);
 

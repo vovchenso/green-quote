@@ -48,6 +48,11 @@ export async function verifyCredentials(
   return toPublicUser(row);
 }
 
+export async function findUserById(id: string): Promise<PublicUser | null> {
+  const [row] = await db.select().from(users).where(eq(users.id, id));
+  return row ? toPublicUser(row) : null;
+}
+
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }

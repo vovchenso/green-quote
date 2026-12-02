@@ -6,10 +6,17 @@ describe("safeCallbackUrl", () => {
     expect(safeCallbackUrl("/quotes/123")).toBe("/quotes/123");
   });
 
-  it.each([null, undefined, "", "https://evil.example", "//evil.example", "/\\evil.example"])(
-    "falls back for %s",
-    (value) => {
-      expect(safeCallbackUrl(value)).toBe("/quotes/new");
-    },
-  );
+  it.each([
+    null,
+    undefined,
+    "",
+    "https://evil.example",
+    "//evil.example",
+    "/\\evil.example",
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "/\r/evil.example",
+  ])("falls back for %s", (value) => {
+    expect(safeCallbackUrl(value)).toBe("/quotes/new");
+  });
 });
