@@ -19,11 +19,17 @@ export default async function QuotePage({ params }: PageProps<"/quotes/[id]">) {
 
   return (
     <div className="card space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">
-          {isOwnQuote ? "Your pre-qualification" : `Pre-qualification for ${quote.owner.name}`}
-        </h1>
-        <p className="text-slate-600">Requested on {formatDate(quote.createdAt)}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">
+            {isOwnQuote ? "Your pre-qualification" : `Pre-qualification for ${quote.owner.name}`}
+          </h1>
+          <p className="text-slate-600">Requested on {formatDate(quote.createdAt)}</p>
+        </div>
+        {/* A plain link: the PDF comes from an API route, not a page. */}
+        <a href={`/api/quotes/${quote.id}/pdf`} download className="btn-outline">
+          Download PDF
+        </a>
       </div>
       <QuoteResult quote={quote} />
       {isOwnQuote ? (

@@ -31,6 +31,14 @@ test("user signs in, requests a quote and sees offers", async ({ page }) => {
   await expect(offers).toContainText("€83.23");
   await expect(offers).toContainText("€64.31");
 
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Download PDF" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(
+    /^greenquote-quote-\d{4}-\d{2}-\d{2}-[0-9a-f]{8}\.pdf$/,
+  );
+
   await page.getByRole("link", { name: "My quotes", exact: true }).click();
   await expect(page.getByRole("heading", { name: "My quotes" })).toBeVisible();
   await expect(menu.getByRole("link", { name: "My quotes" })).toHaveAttribute(
