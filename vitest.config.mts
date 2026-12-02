@@ -22,7 +22,8 @@ export default defineConfig({
           name: "unit",
           include: ["tests/unit/**/*.test.ts"],
           environment: "node",
-          env: { LOG_LEVEL: "silent" },
+          // Unit tests never connect anywhere, so they need no real configuration.
+          env: { LOG_LEVEL: "silent", SKIP_ENV_VALIDATION: "1" },
         },
       },
       {

@@ -13,7 +13,9 @@ RUN pnpm install --frozen-lockfile
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1
+# Secrets are only provided at runtime; the server validates its env on startup.
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    SKIP_ENV_VALIDATION=1
 RUN pnpm build && pnpm build:scripts
 
 # Minimal runtime image
