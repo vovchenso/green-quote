@@ -1,0 +1,45 @@
+import { asc, eq } from "drizzle-orm";
+import { beforeEach, describe, expect, it } from "vitest";
+import { verifyPassword } from "@/lib/auth/password";
+import { db } from "@/lib/db/client";
+import { quotes, users } from "@/lib/db/schema";
+import { seed } from "@/lib/db/seed";
+import { resetDb } from "./setup/db";
+
+const options = {
+  adminEmail: "admin@test.com",
+  adminPassword: "admin12345",
+  demoPassword: "demo12345",
+};
+
+describe("seed", () => {
+  beforeEach(resetDb);
+
+  it("seeds one admin and a demo user with two quotes", async () => {
+    await seed(db, options);
+
+    const seededUsers = await db.select().from(users).orderBy(asc(users.email));
+    expect(seededUsers.map(({ email, role }) => ({ email, role }))).toEqual([
+      { email: "admin@test.com", role: "admin" },
+      { email: "demo@test.com", role: "user" },
+    ]);
+
+    const seededQuotes = await db.select().from(quotes).orderBy(asc(quotes.riskBand));
+    expect(seededQuotes.map((quote) => quote.riskBand)).toEqual(["A", "B"]);
+  });
+
+  it("is idempotent", async () => {
+    await seed(db, options);
+    await seed(db, options);
+
+    expect(await db.$count(users)).toBe(2);
+    expect(await db.$count(quotes)).toBe(2);
+  });
+
+  it("stores a verifiable password hash", async () => {
+    await seed(db, options);
+
+    const [admin] = await db.select().from(users).where(eq(users.email, "admin@test.com"));
+    expect(await verifyPassword("admin12345", admin.passwordHash)).toBe(true);
+  });
+});
