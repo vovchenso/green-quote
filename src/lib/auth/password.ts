@@ -1,11 +1,11 @@
-import bcrypt from "bcryptjs";
+import { compare, hash } from "bcryptjs";
 
 const COST = 10;
 
 export function hashPassword(plain: string): Promise<string> {
-  return bcrypt.hash(plain, COST);
+  return hash(plain, COST);
 }
 
-export function verifyPassword(plain: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(plain, hash);
+export function verifyPassword(plain: string, passwordHash: string): Promise<boolean> {
+  return compare(plain, passwordHash);
 }

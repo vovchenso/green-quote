@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { NotFoundError, ValidationError } from "@/lib/errors";
+import { parseJson, withLogging } from "@/lib/http";
+
+const request = (init?: RequestInit) => new Request("http://localhost/api/test", init);
+const noContext = {};
+
+describe("withLogging", () => {
+  it("maps AppError to its status and error body", async () => {
+    const handler = withLogging(async () => {
+      throw new NotFoundError();
+    });
+
+    const response = await handler(request(), noContext);
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: { code: "not_found", message: "Not found" } });
+  });
+
+  it("maps unknown errors to 500 without leaking the message", async () => {
+    const handler = withLogging(async () => {
+      throw new Error("secret");
+    });
+
+    const response = await handler(request(), noContext);
+    const body = await response.text();
+
+    expect(response.status).toBe(500);
+    expect(body).not.toContain("secret");
+    expect(JSON.parse(body).error.code).toBe("internal_error");
+  });
+
+  it("echoes x-request-id", async () => {
+    const handler = withLogging(async () => Response.json({ ok: true }));
+
+    const response = await handler(request({ headers: { "x-request-id": "abc-123" } }), noContext);
+
+    expect(response.headers.get("x-request-id")).toBe("abc-123");
+  });
+});
+
+describe("parseJson", () => {
+  const schema = z.object({ name: z.string() });
+
+  it("rejects invalid JSON with validation_error", async () => {
+    const promise = parseJson(request({ method: "POST", body: "{oops" }), schema);
+
+    await expect(promise).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("returns field errors when the schema fails", async () => {
+    const promise = parseJson(request({ method: "POST", body: '{"name":1}' }), schema);
+
+    await expect(promise).rejects.toMatchObject({ fields: { name: expect.any(Array) } });
+  });
+
+  it("returns parsed data", async () => {
+    const data = await parseJson(request({ method: "POST", body: '{"name":"Ann"}' }), schema);
+
+    expect(data).toEqual({ name: "Ann" });
+  });
+});
