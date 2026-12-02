@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import { Field } from "@/components/field";
+import { postJson } from "@/lib/api-client";
 import { fieldErrors, registerSchema } from "@/lib/validation";
 import { signInWithPassword } from "../sign-in";
 
@@ -26,16 +27,10 @@ export function RegisterForm() {
     setSubmitting(true);
     setErrors({});
     setFormError(undefined);
-    const response = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(parsed.data),
-    });
-
-    if (!response.ok) {
-      const { error } = await response.json();
-      setErrors(error.fields ?? {});
-      setFormError(error.fields ? undefined : error.message);
+    const result = await postJson("/api/auth/register", parsed.data);
+    if (!result.ok) {
+      setErrors(result.error.fields ?? {});
+      setFormError(result.error.fields ? undefined : result.error.message);
       setSubmitting(false);
       return;
     }

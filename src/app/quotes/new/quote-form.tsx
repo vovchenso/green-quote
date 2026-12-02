@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import { Field } from "@/components/field";
+import { postJson } from "@/lib/api-client";
+import type { Quote } from "@/lib/quotes/types";
 import { fieldErrors, quoteInputSchema } from "@/lib/validation";
 
 type Errors = Record<string, string[] | undefined>;
@@ -43,24 +45,14 @@ export function QuoteForm({ defaultFullName, defaultEmail }: QuoteFormProps) {
     setSubmitting(true);
     setErrors({});
     setFormError(undefined);
-    try {
-      const response = await fetch("/api/quotes", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
-      const body = await response.json();
-      if (!response.ok) {
-        setErrors(body.error?.fields ?? {});
-        setFormError(body.error?.fields ? undefined : body.error?.message);
-        setSubmitting(false);
-        return;
-      }
-      router.push(`/quotes/${body.id}`);
-    } catch {
-      setFormError("Could not reach the server. Please try again.");
+    const result = await postJson<Quote>("/api/quotes", parsed.data);
+    if (!result.ok) {
+      setErrors(result.error.fields ?? {});
+      setFormError(result.error.fields ? undefined : result.error.message);
       setSubmitting(false);
+      return;
     }
+    router.push(`/quotes/${result.data.id}`);
   }
 
   return (
