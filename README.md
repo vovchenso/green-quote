@@ -25,6 +25,8 @@ docker compose up --build
 
 Open http://localhost:3000. The app container runs migrations and the seed on every start; both are safe to repeat.
 
+If ports 3000 or 5432 are already taken on your machine, set `APP_PORT` / `DB_PORT` in `.env` (and update the port in `DATABASE_URL` / `TEST_DATABASE_URL` for local development). Compose sets `AUTH_URL` from `APP_PORT` so sign-in redirects point at the published address.
+
 | Account              | Email            | Password     |
 | -------------------- | ---------------- | ------------ |
 | Admin                | `admin@test.com` | `admin12345` |

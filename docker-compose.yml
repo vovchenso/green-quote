@@ -6,7 +6,8 @@ services:
       POSTGRES_PASSWORD: greenquote
       POSTGRES_DB: greenquote
     ports:
-      - "5432:5432"
+      # Host port for local development; change DB_PORT if 5432 is already taken.
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
@@ -18,7 +19,7 @@ services:
   app:
     build: .
     ports:
-      - "3000:3000"
+      - "${APP_PORT:-3000}:3000"
     depends_on:
       db:
         condition: service_healthy
@@ -26,6 +27,8 @@ services:
       DATABASE_URL: postgres://greenquote:greenquote@db:5432/greenquote
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env (openssl rand -base64 32)}
       AUTH_TRUST_HOST: "true"
+      # Public URL of the app, so Auth.js redirects don't point at the container's 0.0.0.0 bind address.
+      AUTH_URL: ${AUTH_URL:-http://localhost:${APP_PORT:-3000}}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@test.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-demo12345}
