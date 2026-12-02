@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Field } from "@/components/field";
 import { fieldErrors, quoteInputSchema } from "@/lib/validation";
 
@@ -24,7 +24,7 @@ export function QuoteForm({ defaultFullName, defaultEmail }: QuoteFormProps) {
   const [formError, setFormError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const parsed = quoteInputSchema.safeParse({
