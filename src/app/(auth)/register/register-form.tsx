@@ -1,37 +1,31 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type SubmitEvent } from "react";
+import type { SubmitEvent } from "react";
 import { Field } from "@/components/field";
+import { FormAlert } from "@/components/form-alert";
+import { useSubmitState } from "@/hooks/use-submit-state";
 import { postJson } from "@/lib/api-client";
 import { fieldErrors, registerSchema } from "@/lib/validation";
 import { signInWithPassword } from "../sign-in";
 
-type Errors = Record<string, string[] | undefined>;
-
 export function RegisterForm() {
   const router = useRouter();
-  const [errors, setErrors] = useState<Errors>({});
-  const [formError, setFormError] = useState<string>();
-  const [submitting, setSubmitting] = useState(false);
+  const submit = useSubmitState();
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const parsed = registerSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
+      submit.invalid(fieldErrors(parsed.error));
       return;
     }
 
-    setSubmitting(true);
-    setErrors({});
-    setFormError(undefined);
+    submit.start();
     const result = await postJson("/api/auth/register", parsed.data);
     if (!result.ok) {
-      setErrors(result.error.fields ?? {});
-      setFormError(result.error.fields ? undefined : result.error.message);
-      setSubmitting(false);
+      submit.fail(result.error);
       return;
     }
 
@@ -45,15 +39,13 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <div role="alert" aria-live="assertive">
-        {formError && <p className="rounded-md bg-red-50 p-3 text-red-800">{formError}</p>}
-      </div>
+      <FormAlert message={submit.formError} />
       <Field
         label="Full name"
         name="fullName"
         autoComplete="name"
         required
-        error={errors.fullName?.[0]}
+        error={submit.fieldErrors.fullName?.[0]}
       />
       <Field
         label="Email"
@@ -61,7 +53,7 @@ export function RegisterForm() {
         type="email"
         autoComplete="email"
         required
-        error={errors.email?.[0]}
+        error={submit.fieldErrors.email?.[0]}
       />
       <Field
         label="Password"
@@ -70,10 +62,10 @@ export function RegisterForm() {
         autoComplete="new-password"
         hint="At least 8 characters."
         required
-        error={errors.password?.[0]}
+        error={submit.fieldErrors.password?.[0]}
       />
-      <button type="submit" className="btn w-full" disabled={submitting}>
-        {submitting ? "Creating account…" : "Create account"}
+      <button type="submit" className="btn w-full" disabled={submit.submitting}>
+        {submit.submitting ? "Creating account…" : "Create account"}
       </button>
     </form>
   );

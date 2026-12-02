@@ -1,13 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type SubmitEvent } from "react";
+import type { SubmitEvent } from "react";
 import { Field } from "@/components/field";
+import { FormAlert } from "@/components/form-alert";
+import { useSubmitState } from "@/hooks/use-submit-state";
 import { postJson } from "@/lib/api-client";
 import type { Quote } from "@/lib/quotes/types";
 import { fieldErrors, quoteInputSchema } from "@/lib/validation";
-
-type Errors = Record<string, string[] | undefined>;
 
 interface QuoteFormProps {
   defaultFullName: string;
@@ -22,9 +22,7 @@ function toNumber(value: FormDataEntryValue | null): number | undefined {
 
 export function QuoteForm({ defaultFullName, defaultEmail }: QuoteFormProps) {
   const router = useRouter();
-  const [errors, setErrors] = useState<Errors>({});
-  const [formError, setFormError] = useState<string>();
-  const [submitting, setSubmitting] = useState(false);
+  const submit = useSubmitState();
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,18 +36,14 @@ export function QuoteForm({ defaultFullName, defaultEmail }: QuoteFormProps) {
       downPayment: toNumber(form.get("downPayment")),
     });
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
+      submit.invalid(fieldErrors(parsed.error));
       return;
     }
 
-    setSubmitting(true);
-    setErrors({});
-    setFormError(undefined);
+    submit.start();
     const result = await postJson<Quote>("/api/quotes", parsed.data);
     if (!result.ok) {
-      setErrors(result.error.fields ?? {});
-      setFormError(result.error.fields ? undefined : result.error.message);
-      setSubmitting(false);
+      submit.fail(result.error);
       return;
     }
     router.push(`/quotes/${result.data.id}`);
@@ -57,16 +51,14 @@ export function QuoteForm({ defaultFullName, defaultEmail }: QuoteFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <div role="alert" aria-live="assertive">
-        {formError && <p className="rounded-md bg-red-50 p-3 text-red-800">{formError}</p>}
-      </div>
+      <FormAlert message={submit.formError} />
       <Field
         label="Full name"
         name="fullName"
         autoComplete="name"
         defaultValue={defaultFullName}
         required
-        error={errors.fullName?.[0]}
+        error={submit.fieldErrors.fullName?.[0]}
       />
       <Field
         label="Email"
@@ -75,14 +67,14 @@ export function QuoteForm({ defaultFullName, defaultEmail }: QuoteFormProps) {
         autoComplete="email"
         defaultValue={defaultEmail}
         required
-        error={errors.email?.[0]}
+        error={submit.fieldErrors.email?.[0]}
       />
       <Field
         label="Address"
         name="address"
         autoComplete="street-address"
         required
-        error={errors.address?.[0]}
+        error={submit.fieldErrors.address?.[0]}
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
@@ -93,7 +85,7 @@ export function QuoteForm({ defaultFullName, defaultEmail }: QuoteFormProps) {
           min={0}
           step="0.01"
           required
-          error={errors.monthlyConsumptionKwh?.[0]}
+          error={submit.fieldErrors.monthlyConsumptionKwh?.[0]}
         />
         <Field
           label="System size (kW)"
@@ -103,7 +95,7 @@ export function QuoteForm({ defaultFullName, defaultEmail }: QuoteFormProps) {
           min={0}
           step="0.01"
           required
-          error={errors.systemSizeKw?.[0]}
+          error={submit.fieldErrors.systemSizeKw?.[0]}
         />
       </div>
       <Field
@@ -114,10 +106,10 @@ export function QuoteForm({ defaultFullName, defaultEmail }: QuoteFormProps) {
         min={0}
         step="0.01"
         hint="Must be less than the system price (€1,200 per kW)."
-        error={errors.downPayment?.[0]}
+        error={submit.fieldErrors.downPayment?.[0]}
       />
-      <button type="submit" className="btn" disabled={submitting}>
-        {submitting ? "Calculating…" : "Get pre-qualification"}
+      <button type="submit" className="btn" disabled={submit.submitting}>
+        {submit.submitting ? "Calculating…" : "Get pre-qualification"}
       </button>
     </form>
   );
