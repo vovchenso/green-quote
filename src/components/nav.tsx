@@ -9,46 +9,47 @@ async function signOutAction() {
 
 export async function Nav() {
   const user = await getCurrentUser();
+  const items = user
+    ? [
+        { href: "/quotes/new", label: "New quote" },
+        { href: "/quotes", label: "My quotes" },
+        ...(user.role === "admin" ? [{ href: "/admin/quotes", label: "Admin" }] : []),
+      ]
+    : [
+        { href: "/login", label: "Sign in" },
+        { href: "/register", label: "Register" },
+      ];
 
   return (
     <header className="border-b border-slate-200 bg-white">
       <nav
         aria-label="Main"
-        className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 p-4"
+        className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 p-4 md:grid md:grid-cols-[1fr_auto_1fr]"
       >
-        <Link href="/" className="mr-auto text-lg font-semibold text-emerald-800">
+        <Link href="/" className="justify-self-start text-lg font-semibold text-emerald-800">
           GreenQuote
         </Link>
-        {user ? (
-          <>
-            <Link href="/quotes/new" className="link">
-              New quote
-            </Link>
-            <Link href="/quotes" className="link">
-              My quotes
-            </Link>
-            {user.role === "admin" && (
-              <Link href="/admin/quotes" className="link">
-                Admin
+        <ul className="order-last flex w-full flex-wrap justify-center gap-2 md:order-none md:w-auto">
+          {items.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href} className="btn-outline">
+                {item.label}
               </Link>
-            )}
-            <span className="text-sm text-slate-600">{user.name}</span>
-            <form action={signOutAction}>
-              <button type="submit" className="link">
-                Sign out
-              </button>
-            </form>
-          </>
-        ) : (
-          <>
-            <Link href="/login" className="link">
-              Sign in
-            </Link>
-            <Link href="/register" className="link">
-              Register
-            </Link>
-          </>
-        )}
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center gap-3 justify-self-end">
+          {user && (
+            <>
+              <span className="text-sm text-slate-600">{user.name}</span>
+              <form action={signOutAction}>
+                <button type="submit" className="link">
+                  Sign out
+                </button>
+              </form>
+            </>
+          )}
+        </div>
       </nav>
     </header>
   );
