@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client, Pool } from "pg";
-import { runMigrations } from "../../../src/lib/db/migrate";
 import * as schema from "../../../src/lib/db/schema";
 
 /** Creates the test database if needed and applies migrations once per test run. */
@@ -22,6 +22,7 @@ export default async function setup() {
   await admin.end();
 
   const pool = new Pool({ connectionString: url });
-  await runMigrations(drizzle(pool, { schema }));
+  // The same migrator `pnpm db:migrate` (drizzle-kit migrate) uses.
+  await migrate(drizzle(pool, { schema }), { migrationsFolder: "drizzle" });
   await pool.end();
 }

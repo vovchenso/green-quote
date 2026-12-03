@@ -14,9 +14,8 @@
     "test:int": "vitest run --project integration",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --conditions=react-server --env-file=.env scripts/migrate.mts",
-    "db:seed": "tsx --conditions=react-server --env-file=.env scripts/seed.mts",
-    "build:scripts": "esbuild scripts/migrate.mts scripts/seed.mts --bundle --platform=node --format=esm --outdir=dist/scripts --out-extension:.js=.mjs --external:pg-native --conditions=react-server --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx --conditions=react-server --env-file-if-exists=.env scripts/seed.mts",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
   },
   "dependencies": {
@@ -40,7 +39,6 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
-    "esbuild": "^0.28.2",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "tailwindcss": "4.3.3",

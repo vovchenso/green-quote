@@ -16,22 +16,38 @@ services:
       timeout: 5s
       retries: 15
 
-  app:
-    build: .
-    ports:
-      - "${APP_PORT:-3000}:3000"
+  # One-off: applies migrations and the seed (both safe to repeat), then exits.
+  # Runs the Dockerfile's build stage, which has the source and tsx, so it uses the same
+  # pnpm db:migrate / db:seed scripts as local development.
+  migrate:
+    build:
+      context: .
+      target: build
+    command: ["sh", "-c", "pnpm db:migrate && pnpm db:seed"]
     depends_on:
       db:
         condition: service_healthy
     environment:
       DATABASE_URL: postgres://greenquote:greenquote@db:5432/greenquote
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env (openssl rand -base64 32)}
-      AUTH_TRUST_HOST: "true"
-      # Public URL of the app, so Auth.js redirects don't point at the container's 0.0.0.0 bind address.
-      AUTH_URL: ${AUTH_URL:-http://localhost:${APP_PORT:-3000}}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@test.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-demo12345}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+
+  app:
+    build: .
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://greenquote:greenquote@db:5432/greenquote
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env (openssl rand -base64 32)}
+      AUTH_TRUST_HOST: "true"
+      # Public URL of the app, so Auth.js redirects don't point at the container's 0.0.0.0 bind address.
+      AUTH_URL: ${AUTH_URL:-http://localhost:${APP_PORT:-3000}}
       LOG_LEVEL: ${LOG_LEVEL:-info}
 
 volumes:

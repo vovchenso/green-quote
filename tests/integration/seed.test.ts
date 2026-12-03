@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { verifyPassword } from "@/features/auth/password";
 import { db } from "@/lib/db/client";
 import { quotes, users } from "@/lib/db/schema";
-import { seed } from "@/lib/db/seed";
+// TypeScript imports a .mts file by its output extension, .mjs.
+import { seed } from "../../scripts/seed.mjs";
 import { resetDb } from "./setup/db";
 
 const options = {

@@ -9,14 +9,14 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
-# Build the standalone Next.js server and the migrate/seed scripts
+# Build the standalone Next.js server. docker-compose also runs this stage, which keeps the
+# full source and dependencies, as the one-off "migrate" service (pnpm db:migrate / db:seed).
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# Secrets are only provided at runtime; the server validates its env on startup.
-ENV NEXT_TELEMETRY_DISABLED=1 \
-    SKIP_ENV_VALIDATION=1
-RUN pnpm build && pnpm build:scripts
+ENV NEXT_TELEMETRY_DISABLED=1
+# Secrets are only provided at runtime, so skip env validation for the build alone.
+RUN SKIP_ENV_VALIDATION=1 pnpm build
 
 # Minimal runtime image
 FROM node:24-alpine AS runner
@@ -29,13 +29,10 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
-COPY --from=build --chown=node:node /app/drizzle ./drizzle
-COPY --from=build --chown=node:node /app/dist/scripts ./dist/scripts
-COPY --chown=node:node docker-entrypoint.sh ./
 
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
 
-ENTRYPOINT ["./docker-entrypoint.sh"]
+CMD ["node", "server.js"]
