@@ -25,7 +25,7 @@ docker compose up --build
 
 Open http://localhost:3000. Before the app starts, a one-off `migrate` service runs `pnpm db:migrate` and `pnpm db:seed` (both safe to repeat); the app container waits for it to finish.
 
-If ports 3000 or 5432 are already taken on your machine, set `APP_PORT` / `DB_PORT` in `.env` (and update the port in `DATABASE_URL` / `TEST_DATABASE_URL` for local development). Compose sets `AUTH_URL` from `APP_PORT` so sign-in redirects point at the published address.
+If ports 3000 or 5432 are already taken on your machine, set `APP_PORT` / `DB_PORT` in `.env` (and update the port in `DATABASE_URL` / `TEST_DATABASE_URL` for local development). Compose sets `AUTH_URL` from `APP_PORT` so sign-in redirects point at the published address; an `AUTH_URL` in `.env` overrides that, so keep the two in step if you set both.
 
 | Account              | Email            | Password     |
 | -------------------- | ---------------- | ------------ |
@@ -37,7 +37,7 @@ Passwords come from `ADMIN_PASSWORD` and `DEMO_PASSWORD` and are set only when t
 ## Local development
 
 ```bash
-cp .env.example .env
+cp .env.example .env      # then set AUTH_SECRET (openssl rand -base64 32)
 docker compose up -d db   # Postgres only
 pnpm install
 pnpm db:migrate
@@ -49,7 +49,7 @@ Useful scripts:
 
 | Script                                         | What it does                                                   |
 | ---------------------------------------------- | -------------------------------------------------------------- |
-| `pnpm dev` / `pnpm build` / `pnpm start`       | Next.js                                                        |
+| `pnpm dev` / `pnpm build` / `pnpm start`       | Next.js (`pnpm start` needs `AUTH_URL`, see `.env.example`)    |
 | `pnpm db:generate`                             | Generate a SQL migration after changing `src/lib/db/schema.ts` |
 | `pnpm db:migrate` / `pnpm db:seed`             | Apply migrations / seed the admin and demo data                |
 | `pnpm lint` / `pnpm format` / `pnpm typecheck` | oxlint / oxfmt / `tsc`                                         |
