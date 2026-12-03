@@ -23,6 +23,18 @@ describe("registerSchema", () => {
     expect(registerSchema.safeParse({ ...user, password: "a".repeat(72) }).success).toBe(true);
   });
 
+  it("rejects a NUL character in the full name", () => {
+    const result = registerSchema.safeParse({ ...user, fullName: "Ann\u0000 Lee" });
+
+    expect(fieldErrors(result.error!).fullName).toEqual(["Remove invalid characters"]);
+  });
+
+  it("rejects a NUL character in the email", () => {
+    expect(registerSchema.safeParse({ ...user, email: "ann\u0000@example.com" }).success).toBe(
+      false,
+    );
+  });
+
   it("accepts an 8 character password", () => {
     expect(registerSchema.safeParse({ ...user, password: "12345678" }).success).toBe(true);
   });

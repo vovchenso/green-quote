@@ -56,6 +56,13 @@ describe("quoteInputSchema", () => {
     expect(fieldErrors(result.error!).monthlyConsumptionKwh).toEqual(["Number is out of range"]);
   });
 
+  // Postgres can't store NUL in text columns, so it must be a 400, not a 500 from the insert.
+  it.each(["fullName", "address"])("rejects a NUL character in %s", (field) => {
+    const result = quoteInputSchema.safeParse({ ...valid, [field]: "1 Solar\u0000 Street" });
+
+    expect(fieldErrors(result.error!)[field]).toEqual(["Remove invalid characters"]);
+  });
+
   it("accepts downPayment just below system price", () => {
     expect(quoteInputSchema.safeParse({ ...valid, downPayment: 7199.99 }).success).toBe(true);
   });

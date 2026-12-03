@@ -37,6 +37,13 @@ describe("POST /api/auth/register", () => {
     expect((await response.json()).user.role).toBe("user");
   });
 
+  it("returns 400, not 500, for a NUL character in the name", async () => {
+    const response = await register({ ...valid, fullName: "Ann\u0000 Lee" });
+
+    expect(response.status).toBe(400);
+    expect((await response.json()).error.fields.fullName).toEqual(["Remove invalid characters"]);
+  });
+
   it("returns 409 for a duplicate email", async () => {
     await register(valid);
 
