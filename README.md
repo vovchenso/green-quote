@@ -64,7 +64,7 @@ pnpm test:e2e    # Playwright: sign in → request quote → see offers
 ```
 
 - **Integration tests** need the `db` container running. They create and migrate a separate `greenquote_test` database (`TEST_DATABASE_URL`) and truncate it between tests. Route handlers are called directly. Only `src/features/auth/current-user.ts`, the single wrapper around Auth.js, is mocked, so the real authorization guards still run.
-- **E2E tests** build and start the app, and use the seeded demo user. Run `pnpm db:migrate && pnpm db:seed` first, and `pnpm exec playwright install chromium` once.
+- **E2E tests** build and start the app against their own `greenquote_e2e` database, which `tests/e2e/setup-db.mts` creates, migrates, empties and seeds before every run, so they never touch your dev data. They need the `db` container running; run `pnpm exec playwright install chromium` once.
 
 ## Project structure
 

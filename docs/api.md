@@ -27,7 +27,9 @@ Every error uses the same shape:
 | 409 | `conflict` | The email is already registered |
 | 500 | `internal_error` | Unexpected error. Details are logged, never returned |
 
-Every response carries an `x-request-id` header. If the request sends one, that value is echoed back; otherwise one is generated. The same id appears in the logs.
+Any endpoint can return 500; the per-endpoint tables below list only the expected statuses.
+
+Every response from the GreenQuote endpoints (not the Auth.js ones under `/api/auth/*` other than register) carries an `x-request-id` header. A request's own `x-request-id` is echoed back if it is 1–128 letters, digits, `_`, `.` or `-`; otherwise a new one is generated. The same id appears in the logs.
 
 ---
 
@@ -51,6 +53,7 @@ Public. Creates a regular user; the role is always `user`. Emails are stored low
 Rules:
 - `fullName`: 1–120 characters.
 - `email`: a valid email address.
+- Text fields are trimmed, and may not contain NUL characters.
 - `password`: at least 8 characters and at most 72 bytes (bcrypt's limit; accented or non-Latin characters take 2–4 bytes each).
 
 | Status | Body |
@@ -83,11 +86,11 @@ Requires a **user** session. Validates the input, prices it, stores it for the s
 | `fullName` | 1–120 characters |
 | `email` | Valid email (a snapshot; may differ from the account email) |
 | `address` | 5–300 characters |
-| `monthlyConsumptionKwh` | Number, 0–100,000 |
+| `monthlyConsumptionKwh` | Number, 0–100,000, at most 2 decimals |
 | `systemSizeKw` | Number, > 0 and ≤ 100, at most 2 decimals |
 | `downPayment` | Optional number, ≥ 0, at most 2 decimals, **less than the system price**. Defaults to 0 |
 
-Numbers must be JSON numbers; strings such as `"6"` are rejected.
+Numbers must be JSON numbers; strings such as `"6"` are rejected. Text fields are trimmed, and may not contain NUL characters.
 
 **201** returns a `Quote`:
 

@@ -15,7 +15,7 @@ Next.js 16 differs from older versions (`proxy.ts` instead of middleware, async 
 ## Where code goes
 
 - `src/features/<feature>/`: domain code (schema, service, components) for `quotes` and `auth`.
-- `src/lib/`: shared infrastructure only (db, env, logger, http, api client). It must not import from `features/`.
+- `src/lib/`: shared infrastructure only (db, env, logger, http, api client). It must not import runtime code from `features/`. Type-only imports are fine: `lib/db/schema.ts` types its columns with `Offer` and `RiskBand`.
 - `src/app/`: routes. Keep route handlers and pages thin; put logic in the feature's service.
 - Server-only modules start with `import "server-only";`.
 
