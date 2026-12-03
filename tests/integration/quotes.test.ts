@@ -210,6 +210,15 @@ describe("GET /api/quotes", () => {
     expect(response.status).toBe(403);
   });
 
+  it("uses the role in the database, not the one in a stale session", async () => {
+    // Alice's session cookie still says admin, but she has been demoted since signing in.
+    signInAs({ ...alice, role: "admin" });
+
+    const response = await list("?scope=all");
+
+    expect(response.status).toBe(403);
+  });
+
   it("lets an admin list everyone's quotes filtered by owner name or email", async () => {
     await createQuoteAs(alice);
     await createQuoteAs(bob);
