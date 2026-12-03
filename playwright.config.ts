@@ -16,6 +16,8 @@ export default defineConfig({
     command: `pnpm build && pnpm start -p ${PORT}`,
     url: `http://localhost:${PORT}/api/health`,
     reuseExistingServer: !process.env.CI,
+    // Auth.js needs the public URL in production mode; this overrides AUTH_URL from .env.
+    env: { AUTH_URL: `http://localhost:${PORT}` },
     timeout: 180_000,
   },
 });
