@@ -4,9 +4,11 @@ import Credentials from "next-auth/providers/credentials";
 import { logger } from "@/lib/logger";
 import { verifyCredentials } from "@/features/auth/users";
 import { loginSchema } from "@/features/auth/schema";
+import { createAuthLogger } from "./auth-logger";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
+  logger: createAuthLogger(logger),
   pages: { signIn: "/login" },
   providers: [
     Credentials({
