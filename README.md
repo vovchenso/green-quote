@@ -81,7 +81,7 @@ src/
                          pdf/ (PDF layout, renderer, embedded font)
     auth/                Auth.js config, session guards, users service, password hashing,
                          schemas, safe post-login redirects, client sign-in helper
-  components/            shared UI (Field, FormAlert, Nav)
+  components/            shared UI: form/ (Field, FormAlert), nav/ (Nav, NavLinks)
   hooks/                 shared client hooks (useSubmitState)
   lib/                   shared infrastructure, no domain rules
     db/                  Drizzle client, schema, migrator, seed

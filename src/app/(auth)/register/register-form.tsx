@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import type { SubmitEvent } from "react";
-import { Field } from "@/components/field";
-import { FormAlert } from "@/components/form-alert";
+import { Field } from "@/components/form/field";
+import { FormAlert } from "@/components/form/form-alert";
 import { useSubmitState } from "@/hooks/use-submit-state";
 import { postJson } from "@/lib/api-client";
 import { fieldErrors } from "@/lib/validation";
