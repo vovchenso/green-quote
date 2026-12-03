@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import { verifyPassword } from "@/features/auth/password";
+import { hashPassword, verifyPassword } from "@/features/auth/password";
 import { db } from "@/lib/db/client";
 import { quotes, users } from "@/lib/db/schema";
 // TypeScript imports a .mts file by its output extension, .mjs.
@@ -42,5 +42,18 @@ describe("seed", () => {
 
     const [admin] = await db.select().from(users).where(eq(users.email, "admin@test.com"));
     expect(await verifyPassword("admin12345", admin.passwordHash)).toBe(true);
+  });
+
+  it("keeps a password that was changed after the first seed", async () => {
+    await seed(db, options);
+    await db
+      .update(users)
+      .set({ passwordHash: await hashPassword("rotated-password") })
+      .where(eq(users.email, "admin@test.com"));
+
+    await seed(db, options);
+
+    const [admin] = await db.select().from(users).where(eq(users.email, "admin@test.com"));
+    expect(await verifyPassword("rotated-password", admin.passwordHash)).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 /**
- * Seeds one admin and a demo user with two quotes. Idempotent: safe to run on every deploy.
+ * Seeds one admin and a demo user with two quotes. Idempotent: safe to run on every deploy, and it
+ * never overwrites existing users, so a changed password survives redeploys.
  * Run with `pnpm db:seed`; the integration tests import `seed` directly.
  */
 import { eq } from "drizzle-orm";
@@ -22,13 +23,13 @@ const DEMO_QUOTES: PricingInput[] = [
 ];
 
 export async function seed(database: Database, options: SeedOptions): Promise<void> {
-  await upsertUser(database, {
+  await ensureUser(database, {
     email: options.adminEmail.toLowerCase(),
     fullName: "Admin",
     password: options.adminPassword,
     role: "admin",
   });
-  const demoUserId = await upsertUser(database, {
+  const demoUserId = await ensureUser(database, {
     email: DEMO_EMAIL,
     fullName: DEMO_NAME,
     password: options.demoPassword,
@@ -56,15 +57,21 @@ export async function seed(database: Database, options: SeedOptions): Promise<vo
   );
 }
 
-async function upsertUser(
+/** Creates the user if missing; an existing user (and a password changed since) is left alone. */
+async function ensureUser(
   database: Database,
   user: { email: string; fullName: string; password: string; role: "user" | "admin" },
 ): Promise<string> {
+  const [existing] = await database
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, user.email));
+  if (existing) return existing.id;
+
   const passwordHash = await hashPassword(user.password);
   const [row] = await database
     .insert(users)
     .values({ email: user.email, fullName: user.fullName, passwordHash, role: user.role })
-    .onConflictDoUpdate({ target: users.email, set: { passwordHash, role: user.role } })
     .returning({ id: users.id });
   return row.id;
 }

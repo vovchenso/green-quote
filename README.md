@@ -32,7 +32,7 @@ If ports 3000 or 5432 are already taken on your machine, set `APP_PORT` / `DB_PO
 | Admin                | `admin@test.com` | `admin12345` |
 | Demo user (2 quotes) | `demo@test.com`  | `demo12345`  |
 
-Passwords come from `ADMIN_PASSWORD` and `DEMO_PASSWORD`.
+Passwords come from `ADMIN_PASSWORD` and `DEMO_PASSWORD` and are set only when the seed first creates the accounts; later runs leave existing users alone, so a changed password survives a redeploy.
 
 ## Local development
 
