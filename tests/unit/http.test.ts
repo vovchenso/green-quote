@@ -38,6 +38,17 @@ describe("withLogging", () => {
 
     expect(response.headers.get("x-request-id")).toBe("abc-123");
   });
+
+  it.each([
+    ["an overlong", "a".repeat(129)],
+    ["a malformed", "abc 123 <script>"],
+  ])("replaces %s x-request-id with a generated one", async (_, value) => {
+    const handler = withLogging(async () => Response.json({ ok: true }));
+
+    const response = await handler(request({ headers: { "x-request-id": value } }), noContext);
+
+    expect(response.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/);
+  });
 });
 
 describe("parseJson", () => {

@@ -38,7 +38,7 @@ export function withLogging<C>(
   handler: (req: Request, ctx: C) => Promise<Response>,
 ): (req: Request, ctx: C) => Promise<Response> {
   return async (req, ctx) => {
-    const requestId = req.headers.get("x-request-id") ?? crypto.randomUUID();
+    const requestId = clientRequestId(req) ?? crypto.randomUUID();
     const log = logger.child({ requestId, method: req.method, path: new URL(req.url).pathname });
     const startedAt = performance.now();
     log.debug("request.start");
@@ -65,4 +65,10 @@ export function withLogging<C>(
     );
     return response;
   };
+}
+
+/** Reuses a caller's x-request-id only if it looks like an id, so logs can't be flooded or spoofed. */
+function clientRequestId(req: Request): string | undefined {
+  const value = req.headers.get("x-request-id");
+  return value && /^[\w.-]{1,128}$/.test(value) ? value : undefined;
 }

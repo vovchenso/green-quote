@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 /**
  * UX only: sends visitors without a session cookie to the sign-in page.
- * Real authorization happens in pages and route handlers via lib/auth/session.
+ * Real authorization happens in pages, route handlers and services (features/auth/session.ts).
  */
 const SESSION_COOKIES = ["authjs.session-token", "__Secure-authjs.session-token"];
 
