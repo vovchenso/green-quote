@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// Uses the seeded demo account (pnpm db:seed).
+// Runs against its own greenquote_e2e database, reset and seeded before the server starts
+// (tests/e2e/setup-db.mts).
 test("user signs in, requests a quote and sees offers", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill("demo@test.com");
@@ -105,4 +106,20 @@ test("admin returns to the filtered list after sign-in and sees who a quote belo
   ).toBeVisible();
   await page.getByRole("link", { name: "Back to all quotes" }).click();
   await expect(page).toHaveURL(/\/admin\/quotes$/);
+});
+
+test("a regular user can't open the admin view", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("demo@test.com");
+  await page.getByLabel("Password").fill("demo12345");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/quotes\/new$/);
+
+  await expect(
+    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Admin" }),
+  ).toHaveCount(0);
+
+  await page.goto("/admin/quotes");
+  await expect(page.getByRole("heading", { name: "Access denied" })).toBeVisible();
+  await expect(page.getByRole("table")).toHaveCount(0);
 });
