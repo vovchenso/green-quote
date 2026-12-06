@@ -1,11 +1,11 @@
 import { asc, eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashPassword, verifyPassword } from "@/features/auth/password";
 import { db } from "@/lib/db/client";
 import { quotes, users } from "@/lib/db/schema";
 // TypeScript imports a .mts file by its output extension, .mjs.
 import { seed } from "../../scripts/seed.mjs";
-import { resetDb } from "./setup/db";
+import { createTestUser, resetDb } from "./setup/db";
 
 const options = {
   adminEmail: "admin@test.com",
@@ -15,6 +15,7 @@ const options = {
 
 describe("seed", () => {
   beforeEach(resetDb);
+  afterEach(() => vi.restoreAllMocks());
 
   it("seeds one admin and a demo user with two quotes", async () => {
     await seed(db, options);
@@ -55,5 +56,16 @@ describe("seed", () => {
 
     const [admin] = await db.select().from(users).where(eq(users.email, "admin@test.com"));
     expect(await verifyPassword("rotated-password", admin.passwordHash)).toBe(true);
+  });
+
+  it("warns, and changes nothing, when ADMIN_EMAIL belongs to a regular user", async () => {
+    await createTestUser({ email: "admin@test.com", role: "user" });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    await seed(db, options);
+
+    const [user] = await db.select().from(users).where(eq(users.email, "admin@test.com"));
+    expect(user.role).toBe("user");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("admin@test.com"));
   });
 });

@@ -63,10 +63,17 @@ async function ensureUser(
   user: { email: string; fullName: string; password: string; role: "user" | "admin" },
 ): Promise<string> {
   const [existing] = await database
-    .select({ id: users.id })
+    .select({ id: users.id, role: users.role })
     .from(users)
     .where(eq(users.email, user.email));
-  if (existing) return existing.id;
+  if (existing) {
+    if (existing.role !== user.role) {
+      console.warn(
+        `Seed: ${user.email} already exists as role "${existing.role}", not "${user.role}"; left unchanged`,
+      );
+    }
+    return existing.id;
+  }
 
   const passwordHash = await hashPassword(user.password);
   const [row] = await database
