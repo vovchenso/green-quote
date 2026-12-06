@@ -1,6 +1,6 @@
 import "server-only";
 import { eq } from "drizzle-orm";
-import { hashPassword, verifyPassword } from "@/features/auth/password";
+import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from "@/features/auth/password";
 import { db } from "@/lib/db/client";
 import { users, type UserRow } from "@/lib/db/schema";
 import { ConflictError } from "@/lib/errors";
@@ -45,8 +45,8 @@ export async function verifyCredentials(
     .select()
     .from(users)
     .where(eq(users.email, normalizeEmail(email)));
-  if (!row || !(await verifyPassword(password, row.passwordHash))) return null;
-  return toPublicUser(row);
+  const matches = await verifyPassword(password, row?.passwordHash ?? DUMMY_PASSWORD_HASH);
+  return row && matches ? toPublicUser(row) : null;
 }
 
 export async function findUserById(id: string): Promise<PublicUser | null> {

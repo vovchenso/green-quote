@@ -1,10 +1,17 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { verifyPassword } from "@/features/auth/password";
 import { db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { ConflictError } from "@/lib/errors";
 import { createUser, verifyCredentials } from "@/features/auth/users";
 import { resetDb } from "./setup/db";
+
+// Spy on the real implementation, to check that unknown emails still pay for a bcrypt compare.
+vi.mock("@/features/auth/password", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/features/auth/password")>();
+  return { ...actual, verifyPassword: vi.fn<typeof actual.verifyPassword>(actual.verifyPassword) };
+});
 
 const ann = { fullName: "Ann Lee", email: "Ann@Example.com", password: "correct-horse" };
 
@@ -46,5 +53,13 @@ describe("users service", () => {
     await expect(createUser({ ...ann, email: "ANN@example.com" })).rejects.toBeInstanceOf(
       ConflictError,
     );
+  });
+
+  // Otherwise the faster response for unknown emails reveals which accounts exist.
+  it("verifyCredentials compares a password hash even when the email is unknown", async () => {
+    vi.mocked(verifyPassword).mockClear();
+
+    expect(await verifyCredentials("nobody@example.com", "correct-horse")).toBeNull();
+    expect(verifyPassword).toHaveBeenCalledTimes(1);
   });
 });
