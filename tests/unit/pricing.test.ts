@@ -72,4 +72,10 @@ describe("priceQuote", () => {
       priceQuote({ monthlyConsumptionKwh: 450, systemSizeKw: 6, downPayment: 7200 }),
     ).toThrow(RangeError);
   });
+
+  it("rejects a down payment that leaves less than the minimum to finance", () => {
+    expect(() =>
+      priceQuote({ monthlyConsumptionKwh: 450, systemSizeKw: 6, downPayment: 7199.99 }),
+    ).toThrow(RangeError);
+  });
 });

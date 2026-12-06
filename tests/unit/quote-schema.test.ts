@@ -63,7 +63,42 @@ describe("quoteInputSchema", () => {
     expect(fieldErrors(result.error!)[field]).toEqual(["Remove invalid characters"]);
   });
 
-  it("accepts downPayment just below system price", () => {
-    expect(quoteInputSchema.safeParse({ ...valid, downPayment: 7199.99 }).success).toBe(true);
+  // The 6 kW system costs €7,200, so at most €6,700 can go down and €500 stays financed.
+  it("accepts a down payment that leaves the minimum amount to finance", () => {
+    expect(quoteInputSchema.safeParse({ ...valid, downPayment: 6700 }).success).toBe(true);
   });
+
+  it("rejects a down payment that leaves less than the minimum to finance", () => {
+    const result = quoteInputSchema.safeParse({ ...valid, downPayment: 6700.01 });
+
+    expect(fieldErrors(result.error!).downPayment).toEqual(["Leave at least €500 to finance"]);
+  });
+
+  it("rejects a system that costs less than the minimum amount to finance", () => {
+    const result = quoteInputSchema.safeParse({ ...valid, systemSizeKw: 0.41 });
+
+    expect(fieldErrors(result.error!).systemSizeKw).toEqual(["System price must be at least €500"]);
+  });
+
+  it("accepts the smallest system that costs at least the minimum", () => {
+    expect(quoteInputSchema.safeParse({ ...valid, systemSizeKw: 0.42 }).success).toBe(true);
+  });
+
+  // Values within floating-point noise of a cent used to pass and then fail pricing with a 500.
+  it.each([
+    [{ downPayment: 6699.999999999999 }, "downPayment"],
+    [{ systemSizeKw: 1e-12 }, "systemSizeKw"],
+    [{ monthlyConsumptionKwh: 450.000000000001 }, "monthlyConsumptionKwh"],
+  ])("rejects %o as having more than 2 decimals", (override, field) => {
+    const result = quoteInputSchema.safeParse({ ...valid, ...override });
+
+    expect(fieldErrors(result.error!)[field]).toContain("Use at most 2 decimal places");
+  });
+
+  it.each([1.1, 4.35, 8.29, 9.07, 99.99])(
+    "accepts %d, whose binary value is not exact, as 2 decimals",
+    (systemSizeKw) => {
+      expect(quoteInputSchema.safeParse({ ...valid, systemSizeKw }).success).toBe(true);
+    },
+  );
 });

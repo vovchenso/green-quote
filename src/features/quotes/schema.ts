@@ -1,11 +1,14 @@
 import { z } from "zod";
 import { emailSchema, fullNameSchema, hasNoNul, NUL_MESSAGE } from "@/lib/validation";
-import { calculateSystemPrice } from "./pricing";
+import { calculateSystemPrice, MIN_PRINCIPAL } from "./pricing";
 
 /** Quote request rules, shared by the browser form and POST /api/quotes. */
 
-const hasAtMostTwoDecimals = (value: number) =>
-  Math.abs(value * 100 - Math.round(value * 100)) < 1e-9;
+/**
+ * True when the number is exactly the closest double to some whole number of cents. Strict, so
+ * values a hair off a cent (6699.999999999999) are rejected rather than rounded later.
+ */
+const hasAtMostTwoDecimals = (value: number) => Math.round(value * 100) / 100 === value;
 
 const number = () =>
   z.number({
@@ -38,12 +41,16 @@ export const quoteInputSchema = z
       .default(0),
   })
   .superRefine((input, ctx) => {
-    if (input.downPayment >= calculateSystemPrice(input.systemSizeKw)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["downPayment"],
-        message: "Down payment must be less than the system price",
-      });
+    const systemPrice = calculateSystemPrice(input.systemSizeKw);
+    const fail = (path: string, message: string) =>
+      ctx.addIssue({ code: "custom", path: [path], message });
+
+    if (systemPrice < MIN_PRINCIPAL) {
+      fail("systemSizeKw", `System price must be at least €${MIN_PRINCIPAL}`);
+    } else if (input.downPayment >= systemPrice) {
+      fail("downPayment", "Down payment must be less than the system price");
+    } else if (systemPrice - input.downPayment < MIN_PRINCIPAL) {
+      fail("downPayment", `Leave at least €${MIN_PRINCIPAL} to finance`);
     }
   });
 

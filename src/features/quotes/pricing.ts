@@ -8,6 +8,8 @@ export type RiskBand = "A" | "B" | "C";
 
 export const PRICE_PER_KW = 1200;
 export const TERMS_YEARS = [5, 10, 15] as const;
+/** Smallest amount we finance; below it the monthly payments round to cents or zero. */
+export const MIN_PRINCIPAL = 500;
 export const APR_BY_BAND: Record<RiskBand, number> = { A: 0.069, B: 0.089, C: 0.119 };
 
 export interface Offer {
@@ -58,8 +60,8 @@ export function priceQuote({
 }: PricingInput): PricingResult {
   const systemPrice = calculateSystemPrice(systemSizeKw);
   const principal = roundToCents(systemPrice - downPayment);
-  if (principal <= 0) {
-    throw new RangeError("Down payment must be less than the system price");
+  if (principal < MIN_PRINCIPAL) {
+    throw new RangeError(`Amount financed must be at least ${MIN_PRINCIPAL}`);
   }
 
   const riskBand = determineRiskBand(monthlyConsumptionKwh, systemSizeKw);
