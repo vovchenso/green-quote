@@ -84,6 +84,17 @@ test("rejects a wrong password", async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/);
 });
 
+test("checks the sign-in form before sending it", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("not-an-email");
+  await page.getByRole("button", { name: "Sign in" }).click();
+
+  const email = page.getByLabel("Email");
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+  await expect(email).toHaveAccessibleDescription(/Enter a valid email address/);
+  await expect(page.getByLabel("Password")).toHaveAccessibleDescription(/Enter your password/);
+});
+
 test("admin returns to the filtered list after sign-in and sees who a quote belongs to", async ({
   page,
 }) => {
