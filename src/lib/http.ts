@@ -1,6 +1,11 @@
 import "server-only";
 import type { z } from "zod";
-import { AppError, ValidationError } from "@/lib/errors";
+import {
+  AppError,
+  PayloadTooLargeError,
+  UnsupportedMediaTypeError,
+  ValidationError,
+} from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { fieldErrors } from "@/lib/validation";
 
@@ -14,13 +19,30 @@ export function errorResponse(error: AppError): Response {
   return json({ error: hasFields ? { code, message, fields } : { code, message } }, error.status);
 }
 
+/** Far above any valid request body; anything bigger is rejected before it is parsed. */
+const MAX_BODY_BYTES = 64 * 1024;
+
+/**
+ * Reads a JSON body and validates it. Requiring application/json also blocks cross-site form
+ * posts, which can only send form or text content types.
+ */
 export async function parseJson<S extends z.ZodType>(
   req: Request,
   schema: S,
 ): Promise<z.output<S>> {
+  const mediaType = req.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (mediaType !== "application/json") throw new UnsupportedMediaTypeError();
+  if (Number(req.headers.get("content-length")) > MAX_BODY_BYTES) {
+    throw new PayloadTooLargeError();
+  }
+
+  // content-length can be missing (chunked uploads), so check the bytes actually read too.
+  const bytes = await req.arrayBuffer();
+  if (bytes.byteLength > MAX_BODY_BYTES) throw new PayloadTooLargeError();
+
   let body: unknown;
   try {
-    body = await req.json();
+    body = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     throw new ValidationError({}, "Request body must be valid JSON");
   }

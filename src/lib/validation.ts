@@ -17,6 +17,7 @@ export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
+  .max(254, "Use at most 254 characters")
   .pipe(z.email("Enter a valid email address"));
 
 export function fieldErrors(error: z.ZodError): Record<string, string[]> {

@@ -4,6 +4,8 @@ import { NotFoundError, ValidationError } from "@/lib/errors";
 import { parseJson, withLogging } from "@/lib/http";
 
 const request = (init?: RequestInit) => new Request("http://localhost/api/test", init);
+const postJson = (body: string, headers: Record<string, string> = {}) =>
+  request({ method: "POST", body, headers: { "content-type": "application/json", ...headers } });
 const noContext = {};
 
 describe("withLogging", () => {
@@ -55,20 +57,47 @@ describe("parseJson", () => {
   const schema = z.object({ name: z.string() });
 
   it("rejects invalid JSON with validation_error", async () => {
-    const promise = parseJson(request({ method: "POST", body: "{oops" }), schema);
+    const promise = parseJson(postJson("{oops"), schema);
 
     await expect(promise).rejects.toBeInstanceOf(ValidationError);
   });
 
   it("returns field errors when the schema fails", async () => {
-    const promise = parseJson(request({ method: "POST", body: '{"name":1}' }), schema);
+    const promise = parseJson(postJson('{"name":1}'), schema);
 
     await expect(promise).rejects.toMatchObject({ fields: { name: expect.any(Array) } });
   });
 
   it("returns parsed data", async () => {
-    const data = await parseJson(request({ method: "POST", body: '{"name":"Ann"}' }), schema);
+    const data = await parseJson(postJson('{"name":"Ann"}'), schema);
 
     expect(data).toEqual({ name: "Ann" });
+  });
+
+  it("accepts a JSON content type with a charset", async () => {
+    const data = await parseJson(
+      postJson('{"name":"Ann"}', { "content-type": "application/json; charset=utf-8" }),
+      schema,
+    );
+
+    expect(data).toEqual({ name: "Ann" });
+  });
+
+  // Also stops cross-site form posts, which can only send form or text content types.
+  it.each([
+    ["text/plain", "text/plain", '{"name":"Ann"}'],
+    // A Blob without a type sends no content-type header at all.
+    ["a missing", undefined, new Blob(['{"name":"Ann"}'])],
+  ])("rejects %s content type with 415", async (_, contentType, body) => {
+    const headers = contentType ? { "content-type": contentType } : undefined;
+    const promise = parseJson(request({ method: "POST", body, headers }), schema);
+
+    await expect(promise).rejects.toMatchObject({ status: 415, code: "unsupported_media_type" });
+  });
+
+  it("rejects a body over 64 KB with 413", async () => {
+    const promise = parseJson(postJson(JSON.stringify({ name: "a".repeat(70_000) })), schema);
+
+    await expect(promise).rejects.toMatchObject({ status: 413, code: "payload_too_large" });
   });
 });

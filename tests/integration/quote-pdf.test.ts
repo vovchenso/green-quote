@@ -27,7 +27,11 @@ beforeEach(async () => {
   alice = await createTestUser({ fullName: "Alice Smith", email: "alice@test.com" });
   signInAs(alice);
   const response = await createQuoteRoute(
-    new Request("http://localhost/api/quotes", { method: "POST", body: JSON.stringify(valid) }),
+    new Request("http://localhost/api/quotes", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(valid),
+    }),
     {},
   );
   quote = await response.json();

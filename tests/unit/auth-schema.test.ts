@@ -35,6 +35,20 @@ describe("registerSchema", () => {
     );
   });
 
+  it("rejects an email longer than 254 characters", () => {
+    const email = `${"a".repeat(243)}@example.com`; // 255 characters
+
+    expect(
+      fieldErrors(registerSchema.safeParse({ ...user, email, password: "12345678" }).error!),
+    ).toHaveProperty("email");
+  });
+
+  it("accepts a 254 character email", () => {
+    const email = `${"a".repeat(242)}@example.com`;
+
+    expect(registerSchema.safeParse({ ...user, email, password: "12345678" }).success).toBe(true);
+  });
+
   it("accepts an 8 character password", () => {
     expect(registerSchema.safeParse({ ...user, password: "12345678" }).success).toBe(true);
   });

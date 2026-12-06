@@ -40,3 +40,15 @@ export class ConflictError extends AppError {
     super(409, "conflict", message);
   }
 }
+
+export class PayloadTooLargeError extends AppError {
+  constructor() {
+    super(413, "payload_too_large", "Request body is too large");
+  }
+}
+
+export class UnsupportedMediaTypeError extends AppError {
+  constructor() {
+    super(415, "unsupported_media_type", "Content-Type must be application/json");
+  }
+}
