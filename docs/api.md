@@ -1,6 +1,6 @@
 # GreenQuote API reference
 
-Base URL: `http://localhost:3000`. All bodies are JSON. Money is in **EUR**, rounded to cents. APR is a decimal fraction (`0.069` = 6.9%).
+Base URL: `http://localhost:3000`. All bodies are JSON: requests with a body must send `Content-Type: application/json` and be at most 64 KB. Money is in **EUR**, rounded to cents. APR is a decimal fraction (`0.069` = 6.9%).
 
 ## Authentication
 
@@ -25,6 +25,8 @@ Every error uses the same shape:
 | 403 | `forbidden` | Signed in, but not allowed (e.g. `scope=all` as a non-admin) |
 | 404 | `not_found` | The quote doesn't exist, or belongs to someone else |
 | 409 | `conflict` | The email is already registered |
+| 413 | `payload_too_large` | The body is over 64 KB |
+| 415 | `unsupported_media_type` | The `Content-Type` is not `application/json` |
 | 500 | `internal_error` | Unexpected error. Details are logged, never returned |
 
 Any endpoint can return 500; the per-endpoint tables below list only the expected statuses.
@@ -52,7 +54,7 @@ Public. Creates a regular user; the role is always `user`. Emails are stored low
 
 Rules:
 - `fullName`: 1–120 characters.
-- `email`: a valid email address.
+- `email`: a valid email address, at most 254 characters.
 - Text fields are trimmed, and may not contain NUL characters.
 - `password`: at least 8 characters and at most 72 bytes (bcrypt's limit; accented or non-Latin characters take 2–4 bytes each).
 
@@ -61,6 +63,7 @@ Rules:
 | 201 | `{ "user": { "id": "…", "email": "ann@example.com", "fullName": "Ann Lee", "role": "user" } }` |
 | 400 | Validation error |
 | 409 | Email already registered |
+| 413, 415 | Body too large, or not JSON |
 
 ## `/api/auth/*`
 
@@ -84,13 +87,13 @@ Requires a **user** session. Validates the input, prices it, stores it for the s
 | Field | Rule |
 |---|---|
 | `fullName` | 1–120 characters |
-| `email` | Valid email (a snapshot; may differ from the account email) |
+| `email` | Valid email, at most 254 characters (a snapshot; may differ from the account email) |
 | `address` | 5–300 characters |
 | `monthlyConsumptionKwh` | Number, 0–100,000, at most 2 decimals |
-| `systemSizeKw` | Number, > 0 and ≤ 100, at most 2 decimals |
-| `downPayment` | Optional number, ≥ 0, at most 2 decimals, **less than the system price**. Defaults to 0 |
+| `systemSizeKw` | Number, > 0 and ≤ 100, at most 2 decimals. The system price must be at least €500 (0.42 kW) |
+| `downPayment` | Optional number, ≥ 0, at most 2 decimals. Defaults to 0. It must leave **at least €500 to finance** (`systemPrice − downPayment ≥ 500`) |
 
-Numbers must be JSON numbers; strings such as `"6"` are rejected. Text fields are trimmed, and may not contain NUL characters.
+Numbers must be JSON numbers; strings such as `"6"` are rejected. "At most 2 decimals" is exact: `6699.999999999999` is rejected, not rounded. Text fields are trimmed, and may not contain NUL characters.
 
 **201** returns a `Quote`:
 
@@ -125,7 +128,7 @@ Numbers must be JSON numbers; strings such as `"6"` are rejected. Text fields ar
 
 Numbers outside JSON's finite range (e.g. `1e400`) are rejected with "Number is out of range".
 
-Other responses: 400, 401.
+Other responses: 400, 401, 413, 415.
 
 ### Pricing model
 

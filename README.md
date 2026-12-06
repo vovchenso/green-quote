@@ -20,6 +20,7 @@ Built with Next.js 16 (App Router and route handlers), Auth.js v5, Postgres 17, 
 ```bash
 cp .env.example .env
 # set AUTH_SECRET in .env, e.g. to the output of: openssl rand -base64 32
+# and choose an ADMIN_PASSWORD (there is no default)
 docker compose up --build
 ```
 
@@ -27,17 +28,17 @@ Open http://localhost:3000. Before the app starts, a one-off `migrate` service r
 
 If ports 3000 or 5432 are already taken on your machine, set `APP_PORT` / `DB_PORT` in `.env` (and update the port in `DATABASE_URL` / `TEST_DATABASE_URL` for local development). Compose sets `AUTH_URL` from `APP_PORT` so sign-in redirects point at the published address; an `AUTH_URL` in `.env` overrides that, so keep the two in step if you set both.
 
-| Account              | Email            | Password     |
-| -------------------- | ---------------- | ------------ |
-| Admin                | `admin@test.com` | `admin12345` |
-| Demo user (2 quotes) | `demo@test.com`  | `demo12345`  |
+| Account              | Email            | Password              |
+| -------------------- | ---------------- | --------------------- |
+| Admin                | `admin@test.com` | your `ADMIN_PASSWORD` |
+| Demo user (2 quotes) | `demo@test.com`  | `demo12345`           |
 
 Passwords come from `ADMIN_PASSWORD` and `DEMO_PASSWORD` and are set only when the seed first creates the accounts; later runs leave existing users alone, so a changed password survives a redeploy.
 
 ## Local development
 
 ```bash
-cp .env.example .env      # then set AUTH_SECRET (openssl rand -base64 32)
+cp .env.example .env      # then set AUTH_SECRET (openssl rand -base64 32) and ADMIN_PASSWORD
 docker compose up -d db   # Postgres only
 pnpm install
 pnpm db:migrate
@@ -71,7 +72,7 @@ pnpm test:e2e    # Playwright: sign in → request quote → see offers
 ```
 src/
   app/                   routes only: pages and API handlers (thin: parse → call feature → respond)
-    api/quotes/          POST/GET /api/quotes, GET /api/quotes/:id
+    api/quotes/          POST/GET /api/quotes, GET /api/quotes/:id, GET /api/quotes/:id/pdf
     api/auth/            Auth.js handlers + POST /api/auth/register
     api/health/          liveness + DB check
     quotes/, admin/      "My quotes", quote form/results, admin view
