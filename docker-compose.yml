@@ -6,8 +6,8 @@ services:
       POSTGRES_PASSWORD: greenquote
       POSTGRES_DB: greenquote
     ports:
-      # Host port for local development; change DB_PORT if 5432 is already taken.
-      - "${DB_PORT:-5432}:5432"
+      # Host port for local development, on this machine only; change DB_PORT if 5432 is taken.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
@@ -31,7 +31,8 @@ services:
       DATABASE_URL: postgres://greenquote:greenquote@db:5432/greenquote
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env (openssl rand -base64 32)}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@test.com}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+      # No default, so a deployment never gets an admin with a published password.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-demo12345}
       LOG_LEVEL: ${LOG_LEVEL:-info}
 
